@@ -22,6 +22,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
   en: {
     steps: [
       { eyebrow: 'Home', title: 'See the whole care journey at a glance', description: 'Scroll through the home page to explore the journey from your pet’s profile to nutrition analysis and daily records.' },
+      { eyebrow: 'Language', title: 'Choose the language you prefer', description: 'Use the language menu in the header to switch between 한국어, English, and 日本語. The page and feature guide update to match your selection.' },
       { eyebrow: 'Main menu', title: 'Go straight to the feature you need', description: 'Open Home, About Us, Nutrition analysis, Pet records, or Support whenever you need them.' },
       { eyebrow: 'About Us', title: 'Learn about our standards and principles', description: 'See how Wooaeyoung organizes nutrition information and helps you understand results with care.' },
       { eyebrow: 'Nutrition analysis', title: 'Review everything your pet eats', description: 'Enter your pet’s profile, food, and supplements to review nutrient levels and suggested next steps.' },
@@ -39,6 +40,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
   ja: {
     steps: [
       { eyebrow: 'ホーム', title: 'ウエヨンのケアの流れをひと目で', description: 'ホーム画面をスクロールして、ペットのプロフィール入力から栄養分析、日々の記録までをご覧ください。' },
+      { eyebrow: '言語設定', title: '使いやすい言語に切り替え', description: 'ヘッダーの言語メニューから韓国語・英語・日本語を選べます。ページと機能案内も選択した言語に切り替わります。' },
       { eyebrow: 'メインメニュー', title: '必要な機能へすぐに移動', description: 'ホーム、About Us、栄養分析、ペットの記録、サポートをいつでも開けます。' },
       { eyebrow: 'About Us', title: '分析基準とサービスの方針', description: 'ウエヨンが栄養情報をどのような基準で整理し、結果を理解するお手伝いをしているかをご紹介します。' },
       { eyebrow: '栄養分析', title: '食べているものをまとめて確認', description: 'ペットのプロフィール、フード、サプリを入力すると、栄養素の状態と次の確認ポイントを見られます。' },
@@ -57,6 +59,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
 
 const STEPS: TourStep[] = [
   { page: 'home', selector: '.story-stage', eyebrow: '홈', title: '우애영의 돌봄 흐름을 한눈에', description: '첫 화면을 천천히 내려보면 반려동물 정보 입력부터 영양 분석, 기록 관리까지 전체 이용 흐름을 이야기처럼 살펴볼 수 있어요.', scanPage: true },
+  { page: 'home', selector: '.language-selector', eyebrow: '언어 설정', title: '편한 언어로 바꿔서 이용하기', description: '상단 언어 메뉴에서 한국어·English·日本語를 선택할 수 있어요. 페이지와 기능 안내도 선택한 언어로 바뀝니다.' },
   { page: 'home', selector: '.site-h nav', eyebrow: '전체 메뉴', title: '필요한 기능으로 바로 이동', description: '홈, 우애영 소개, 영양제 분석, 반려동물 기록, 고객센터를 언제든 바로 열 수 있어요.' },
   { page: 'about', selector: '.about-page', eyebrow: 'About Us', title: '분석 기준과 서비스 원칙', description: '우애영이 어떤 기준으로 영양 정보를 정리하고, 보호자가 결과를 안전하게 활용하도록 돕는지 확인할 수 있어요.', scanPage: true },
   { page: 'analysis', selector: '.analysis-page', eyebrow: '영양제 분석', title: '급여 내용을 모아 맞춤 분석', description: '반려동물 정보와 사료·영양제를 입력하면 영양소별 적정·부족·주의·과다 상태와 다음 행동을 한 화면에서 확인할 수 있어요.', scanPage: true },
@@ -72,7 +75,7 @@ const STEPS: TourStep[] = [
 
 type Rect = { top: number; left: number; width: number; height: number }
 
-const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 2, analysis: 3, records: 4, support: 6 }
+const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 5, support: 7 }
 
 export default function FeatureTour({ onNavigate, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
   const [active, setActive] = useState(false)
