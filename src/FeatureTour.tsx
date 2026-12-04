@@ -22,7 +22,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
   en: {
     steps: [
       { eyebrow: 'Home', title: 'See the whole care journey at a glance', description: 'Scroll through the home page to explore the journey from your pet’s profile to nutrition analysis and daily records.' },
-      { eyebrow: 'Language', title: 'Choose the language you prefer', description: 'Use the language menu in the header to switch between 한국어, English, and 日本語. The page and feature guide update to match your selection.' },
+      { eyebrow: 'Language', title: 'Choose the language you prefer', description: 'This step switches the language menu to English and Japanese, then back to your starting language. Choose a language yourself to stop the demo.' },
       { eyebrow: 'Main menu', title: 'Go straight to the feature you need', description: 'Open Home, About Us, Nutrition analysis, Pet records, or Support whenever you need them.' },
       { eyebrow: 'About Us', title: 'Learn about our standards and principles', description: 'See how Wooaeyoung organizes nutrition information and helps you understand results with care.' },
       { eyebrow: 'Nutrition analysis', title: 'Review everything your pet eats', description: 'Enter your pet’s profile, food, and supplements to review nutrient levels and suggested next steps.' },
@@ -40,7 +40,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
   ja: {
     steps: [
       { eyebrow: 'ホーム', title: 'ウエヨンのケアの流れをひと目で', description: 'ホーム画面をスクロールして、ペットのプロフィール入力から栄養分析、日々の記録までをご覧ください。' },
-      { eyebrow: '言語設定', title: '使いやすい言語に切り替え', description: 'ヘッダーの言語メニューから韓国語・英語・日本語を選べます。ページと機能案内も選択した言語に切り替わります。' },
+      { eyebrow: '言語設定', title: '使いやすい言語に切り替え', description: '言語メニューが英語・日本語に切り替わり、元の言語に戻る様子を表示します。自分で言語を選ぶと自動表示が止まります。' },
       { eyebrow: 'メインメニュー', title: '必要な機能へすぐに移動', description: 'ホーム、About Us、栄養分析、ペットの記録、サポートをいつでも開けます。' },
       { eyebrow: 'About Us', title: '分析基準とサービスの方針', description: 'ウエヨンが栄養情報をどのような基準で整理し、結果を理解するお手伝いをしているかをご紹介します。' },
       { eyebrow: '栄養分析', title: '食べているものをまとめて確認', description: 'ペットのプロフィール、フード、サプリを入力すると、栄養素の状態と次の確認ポイントを見られます。' },
@@ -59,7 +59,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
 
 const STEPS: TourStep[] = [
   { page: 'home', selector: '.story-stage', eyebrow: '홈', title: '우애영의 돌봄 흐름을 한눈에', description: '첫 화면을 천천히 내려보면 반려동물 정보 입력부터 영양 분석, 기록 관리까지 전체 이용 흐름을 이야기처럼 살펴볼 수 있어요.', scanPage: true },
-  { page: 'home', selector: '.language-selector', eyebrow: '언어 설정', title: '편한 언어로 바꿔서 이용하기', description: '상단 언어 메뉴에서 한국어·English·日本語를 선택할 수 있어요. 페이지와 기능 안내도 선택한 언어로 바뀝니다.' },
+  { page: 'home', selector: '.language-selector', eyebrow: '언어 설정', title: '편한 언어로 바꿔서 이용하기', description: '이 단계에서는 언어 메뉴가 영어와 일본어로 바뀌었다가 원래 언어로 돌아오는 모습을 보여드려요. 직접 선택하시면 자동 시연은 멈춰요.' },
   { page: 'home', selector: '.site-h nav', eyebrow: '전체 메뉴', title: '필요한 기능으로 바로 이동', description: '홈, 우애영 소개, 영양제 분석, 반려동물 기록, 고객센터를 언제든 바로 열 수 있어요.' },
   { page: 'about', selector: '.about-page', eyebrow: 'About Us', title: '분석 기준과 서비스 원칙', description: '우애영이 어떤 기준으로 영양 정보를 정리하고, 보호자가 결과를 안전하게 활용하도록 돕는지 확인할 수 있어요.', scanPage: true },
   { page: 'analysis', selector: '.analysis-page', eyebrow: '영양제 분석', title: '급여 내용을 모아 맞춤 분석', description: '반려동물 정보와 사료·영양제를 입력하면 영양소별 적정·부족·주의·과다 상태와 다음 행동을 한 화면에서 확인할 수 있어요.', scanPage: true },
@@ -77,7 +77,7 @@ type Rect = { top: number; left: number; width: number; height: number }
 
 const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 5, support: 7 }
 
-export default function FeatureTour({ onNavigate, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
+export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; onLanguageChange: (language: TourLanguage, persist?: boolean) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
   const [active, setActive] = useState(false)
   const [index, setIndex] = useState(0)
   const [pausedStep, setPausedStep] = useState<number | null>(null)
@@ -86,6 +86,29 @@ export default function FeatureTour({ onNavigate, requestKey, currentPage, langu
   const cardRef = useRef<HTMLElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null)
+  const languageRef = useRef(language)
+  languageRef.current = language
+  const languageDemoTimers = useRef<number[]>([])
+
+  const clearLanguageDemo = useCallback(() => {
+    languageDemoTimers.current.forEach(timer => window.clearTimeout(timer))
+    languageDemoTimers.current = []
+  }, [])
+
+  const startLanguageDemo = useCallback(() => {
+    clearLanguageDemo()
+    const startingLanguage = languageRef.current
+    const sequence: TourLanguage[] = startingLanguage === 'ko'
+      ? ['en', 'ja', 'ko']
+      : startingLanguage === 'en'
+        ? ['ja', 'ko', 'en']
+        : ['ko', 'en', 'ja']
+    onLanguageChange(sequence[0], false)
+    languageDemoTimers.current = sequence.slice(1).map((nextLanguage, step) => window.setTimeout(
+      () => onLanguageChange(nextLanguage, false),
+      (step + 1) * 2_000,
+    ))
+  }, [clearLanguageDemo, onLanguageChange])
 
   const moveCard = useCallback((left: number, top: number) => {
     const card = cardRef.current?.getBoundingClientRect()
@@ -175,6 +198,7 @@ export default function FeatureTour({ onNavigate, requestKey, currentPage, langu
   }, [])
 
   const close = useCallback(() => {
+    clearLanguageDemo()
     window.dispatchEvent(new CustomEvent('wooaeyoung:cancel-tour-demos'))
     if (music.current) {
       music.current.pause()
@@ -183,12 +207,13 @@ export default function FeatureTour({ onNavigate, requestKey, currentPage, langu
     localStorage.setItem(STORAGE_KEY, 'seen')
     setActive(false)
     setRect(null)
-  }, [])
+  }, [clearLanguageDemo])
 
   useEffect(() => {
     if (!active) return
     const pause = (event: Event) => {
       if (!event.isTrusted) return
+      clearLanguageDemo()
       if (!paused) window.scrollTo({ top: window.scrollY, left: window.scrollX, behavior: 'instant' })
       window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
       setPausedStep(index)
@@ -206,7 +231,7 @@ export default function FeatureTour({ onNavigate, requestKey, currentPage, langu
       window.removeEventListener('wheel', pause, true)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [active, close, index, paused])
+  }, [active, clearLanguageDemo, close, index, paused])
 
   useLayoutEffect(() => {
     if (!active) return
@@ -391,8 +416,8 @@ export default function FeatureTour({ onNavigate, requestKey, currentPage, langu
       <div className="feature-tour-actions">
         <button type="button" className="feature-tour-skip" onClick={close}>{last ? copy?.finish ?? '안내 닫기' : copy?.skip ?? '건너뛰기'}</button>
         <div>
-          <button type="button" onClick={() => { setPausedStep(null); setIndex(current => Math.max(0, current - 1)) }} disabled={index === 0} aria-label={copy?.previousAria ?? '이전 기능'}><ChevronLeft size={17} /> {copy?.previous ?? '이전'}</button>
-          <button type="button" className="feature-tour-next" onClick={() => { if (last) close(); else { setPausedStep(null); setIndex(current => Math.min(current + 1, STEPS.length - 1)) } }}>{last ? copy?.finish ?? '둘러보기 완료' : <>{copy?.next ?? '다음'} <ChevronRight size={17} /></>}</button>
+          <button type="button" onClick={() => { if (index === 2) startLanguageDemo(); setPausedStep(null); setIndex(current => Math.max(0, current - 1)) }} disabled={index === 0} aria-label={copy?.previousAria ?? '이전 기능'}><ChevronLeft size={17} /> {copy?.previous ?? '이전'}</button>
+          <button type="button" className="feature-tour-next" onClick={() => { if (last) close(); else { if (index === 0) startLanguageDemo(); else clearLanguageDemo(); setPausedStep(null); setIndex(current => Math.min(current + 1, STEPS.length - 1)) } }}>{last ? copy?.finish ?? '둘러보기 완료' : <>{copy?.next ?? '다음'} <ChevronRight size={17} /></>}</button>
         </div>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './site.css'
 import Home from './Home'
 import type { AnalysisDraft, Page } from './Home'
@@ -23,10 +23,12 @@ export default function SiteApp() {
   const [menuLanguage, setMenuLanguage] = useState<'ko' | 'en' | 'ja'>(() => {
     try { const stored = localStorage.getItem('wooaeyoung.menu-language'); return stored === 'en' || stored === 'ja' ? stored : 'ko' } catch { return 'ko' }
   })
-  const changeMenuLanguage = (language: 'ko' | 'en' | 'ja') => {
+  const changeMenuLanguage = useCallback((language: 'ko' | 'en' | 'ja', persist = true) => {
     setMenuLanguage(language)
-    try { localStorage.setItem('wooaeyoung.menu-language', language) } catch { /* Session selection still works. */ }
-  }
+    if (persist) {
+      try { localStorage.setItem('wooaeyoung.menu-language', language) } catch { /* Session selection still works. */ }
+    }
+  }, [])
   const [page, setPage] = useState<Page>(pageFromPath)
   const [tick, setTick] = useState(0)
   const [profileToLoad, setProfileToLoad] = useState<string>()
@@ -100,7 +102,7 @@ export default function SiteApp() {
       <footer className="site-f"><b>우애영</b><br />{menuLanguage === 'en' ? 'Pet nutrition analysis service' : menuLanguage === 'ja' ? 'ペット栄養分析サービス' : '반려동물 영양제 분석 서비스'}<br />© 2026 우애영. All rights reserved.</footer>
       <RoamingPet language={menuLanguage} />
       <JarvisAssistant onNavigate={go} analysis={latestAnalysis} records={savedRecords} language={menuLanguage} />
-      <FeatureTour requestKey={tourRequest} currentPage={page} onNavigate={destination => go(destination, false, false)} language={menuLanguage} />
+      <FeatureTour requestKey={tourRequest} currentPage={page} onNavigate={destination => go(destination, false, false)} language={menuLanguage} onLanguageChange={changeMenuLanguage} />
     </>
   )
 }
