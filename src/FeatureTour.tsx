@@ -77,7 +77,7 @@ type Rect = { top: number; left: number; width: number; height: number }
 
 const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 5, support: 7 }
 
-export default function FeatureTour({ onNavigate, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
+export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; onLanguageChange: (language: TourLanguage, persist?: boolean) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
   const [active, setActive] = useState(false)
   const [index, setIndex] = useState(0)
   const [pausedStep, setPausedStep] = useState<number | null>(null)
@@ -86,6 +86,8 @@ export default function FeatureTour({ onNavigate, requestKey, currentPage, langu
   const cardRef = useRef<HTMLElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null)
+  const languageRef = useRef(language)
+  languageRef.current = language
 
   const moveCard = useCallback((left: number, top: number) => {
     const card = cardRef.current?.getBoundingClientRect()
@@ -149,6 +151,21 @@ export default function FeatureTour({ onNavigate, requestKey, currentPage, langu
     // 재실행은 기능 안내 버튼의 requestKey가 실제로 바뀔 때만 처리한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey])
+
+  useEffect(() => {
+    if (!active || paused || index !== 1) return
+    const startingLanguage = languageRef.current
+    const sequence: TourLanguage[] = startingLanguage === 'ko'
+      ? ['en', 'ja', 'ko']
+      : startingLanguage === 'en'
+        ? ['ja', 'ko', 'en']
+        : ['ko', 'en', 'ja']
+    const timers = sequence.map((nextLanguage, step) => window.setTimeout(
+      () => onLanguageChange(nextLanguage, false),
+      (step + 1) * 1_200,
+    ))
+    return () => timers.forEach(timer => window.clearTimeout(timer))
+  }, [active, index, onLanguageChange, paused])
 
   useEffect(() => {
     const followMenu = (event: Event) => {
