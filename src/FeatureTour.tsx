@@ -97,17 +97,16 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
 
   const startLanguageDemo = useCallback(() => {
     clearLanguageDemo()
-    const startingLanguage = languageRef.current
-    const sequence: TourLanguage[] = startingLanguage === 'ko'
-      ? ['en', 'ja', 'ko']
-      : startingLanguage === 'en'
-        ? ['ja', 'ko', 'en']
-        : ['ko', 'en', 'ja']
-    onLanguageChange(sequence[0], false)
-    languageDemoTimers.current = sequence.slice(1).map((nextLanguage, step) => window.setTimeout(
-      () => onLanguageChange(nextLanguage, false),
-      (step + 1) * 2_000,
-    ))
+    const advanceLanguage = () => {
+      const nextLanguage: TourLanguage = languageRef.current === 'ko'
+        ? 'en'
+        : languageRef.current === 'en'
+          ? 'ja'
+          : 'ko'
+      onLanguageChange(nextLanguage, false)
+    }
+    advanceLanguage()
+    languageDemoTimers.current = [window.setInterval(advanceLanguage, 2_000)]
   }, [clearLanguageDemo, onLanguageChange])
 
   const moveCard = useCallback((left: number, top: number) => {
