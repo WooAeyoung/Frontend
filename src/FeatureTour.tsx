@@ -153,7 +153,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   }, [requestKey])
 
   useEffect(() => {
-    if (!active || paused || index !== 1) return
+    if (!active || index !== 1) return
     const startingLanguage = languageRef.current
     const sequence: TourLanguage[] = startingLanguage === 'ko'
       ? ['en', 'ja', 'ko']
@@ -164,8 +164,13 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       () => onLanguageChange(nextLanguage, false),
       (step + 1) * 1_200,
     ))
-    return () => timers.forEach(timer => window.clearTimeout(timer))
-  }, [active, index, onLanguageChange, paused])
+    const stopDemo = () => timers.forEach(timer => window.clearTimeout(timer))
+    window.addEventListener('wooaeyoung:pause-tour-demos', stopDemo, { once: true })
+    return () => {
+      stopDemo()
+      window.removeEventListener('wooaeyoung:pause-tour-demos', stopDemo)
+    }
+  }, [active, index, onLanguageChange])
 
   useEffect(() => {
     const followMenu = (event: Event) => {
