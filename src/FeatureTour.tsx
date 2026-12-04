@@ -106,7 +106,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     onLanguageChange(sequence[0], false)
     languageDemoTimers.current = sequence.slice(1).map((nextLanguage, step) => window.setTimeout(
       () => onLanguageChange(nextLanguage, false),
-      (step + 1) * 1_200,
+      (step + 1) * 2_000,
     ))
   }, [clearLanguageDemo, onLanguageChange])
 
