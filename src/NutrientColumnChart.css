@@ -1,0 +1,7 @@
+.column-chart{ display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; }
+.column{ display: flex; flex-direction: column; align-items: center; width:64px; flex-shrink:0; text-align:center; font-size: 12px; }
+.column-plot{position: relative; height: 240px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.target-line{ position: absolute; bottom: 50%; left: -6px; right: -6px; border-top: 1px dashed #555}
+.column-bar{ width: 24px; background: #2e7d5b; }
+.column-bar.DEFICIENT{ background: #ee9a4d; }
+.column-bar.CAUTION, .column-bar.EXCESS{ background: #8a2c10; }
