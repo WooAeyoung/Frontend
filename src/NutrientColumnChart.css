@@ -1,0 +1,112 @@
+.column-chart {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    overflow-x: auto;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 64px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 12px;
+}
+
+.column-plot {
+    position: relative;
+    height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+}
+
+.target-line {
+    position: absolute;
+    bottom: 50%;
+    left: -6px;
+    right: -6px;
+    border-top: 1px dashed #555;
+}
+
+.base-line {
+    position: absolute;
+    bottom: 0;
+    left: -6px;
+    right: -6px;
+    border-top: 1px solid #555;
+}
+
+.column-bar {
+    width: 24px;
+    background: #2e7d5b;
+    border-radius: 4px 4px 0 0;
+}
+
+.column-bar.DEFICIENT {
+    background: #ee9a4d;
+}
+
+.column-bar.CAUTION,
+.column-bar.EXCESS {
+    background: #8a2c10;
+}
+
+.column-name {
+    font-weight: 700;
+}
+
+.column-status {
+    font-weight: 700;
+    color: #2e7d5b;
+}
+
+.column-status.DEFICIENT {
+    color: #d9822b;
+}
+
+.column-status.CAUTION,
+.column-status.EXCESS {
+    color: #8a2c10;
+}
+
+.column-status.NO_STANDARD {
+    color: #999;
+}
+
+.column-axis {
+    width: 48px;
+}
+
+.target-label {
+    position: absolute;
+    bottom: 50%;
+    margin-bottom: 2px;
+    font-size: 11px;
+    color: #555;
+    white-space: nowrap;
+}
+
+.column-chart-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.column-chart-caption {
+    font-size: 11px;
+    color: #777;
+    margin-top: 6px;
+}
+
+.column-chart-wrap{
+    border: 1px solid #e0e8e3;
+    padding: 16px;
+    border-radius: 7px;
+    background: #fff;
+    margin-bottom: 16px;
+}
