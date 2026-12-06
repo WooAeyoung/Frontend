@@ -475,7 +475,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   useLayoutEffect(() => {
     if (!active || !rect || !guideRef.current) return
     const guide = guideRef.current.getBoundingClientRect()
-    if (step.targetId === 'roaming-pet') {
+    if (step.targetId === 'roaming-pet' || step.targetId === 'support-companion') {
       setPosition({ side: 'right', left: 16, top: Math.max(16, window.innerHeight - guide.height - 16) })
       window.requestAnimationFrame(() => { if (targetRef.current) measureTarget(targetRef.current) })
       return
@@ -532,7 +532,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     <div className="feature-tour-shade" aria-hidden="true" />
     {rect && <div className="feature-tour-spotlight" style={rect} aria-hidden="true" />}
     <div ref={guideRef} className={`feature-tour-guide is-${position?.side ?? 'right'}`} style={{ left: position?.left ?? 16, top: position?.top ?? 16 }}>
-      <span className={`feature-tour-character ${speaking ? 'is-speaking' : ''}`} data-tour-id={step.targetId === 'roaming-pet' ? 'roaming-pet' : 'tour-character'} role="img" aria-label={character === 'dog' ? narratorCopy.dog : narratorCopy.cat}>{mascot}</span>
+      <span className={`feature-tour-character ${speaking ? 'is-speaking' : ''}`} data-tour-id={step.targetId === 'roaming-pet' || step.targetId === 'support-companion' ? step.targetId : 'tour-character'} role="img" aria-label={character === 'dog' ? narratorCopy.dog : narratorCopy.cat}>{mascot}</span>
       <section ref={cardRef} className="feature-tour-card">
       <div className="feature-tour-card-head">
         <span className="feature-tour-step-label"><b>{tourGroup}</b> · {String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}<br />{step.eyebrow}</span>
