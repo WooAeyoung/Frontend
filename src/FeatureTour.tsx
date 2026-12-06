@@ -310,7 +310,10 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       if (!active) return
       clearLanguageDemo()
       window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
-      setPausedStep(index)
+      const destination = (event as CustomEvent<Page>).detail
+      const firstStep = STEPS.findIndex(item => item.page === destination)
+      if (firstStep >= 0) setIndex(firstStep)
+      setPausedStep(null)
     }
     window.addEventListener('wooaeyoung:tour-page', followMenu)
     return () => window.removeEventListener('wooaeyoung:tour-page', followMenu)
@@ -359,7 +362,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) { pause(event); return }
-      if (event.key === 'Escape') close()
+      if (event.key === 'Escape' && !(event.target instanceof Element && event.target.closest('select'))) close()
       pause(event)
     }
     const onPointerMove = (event: PointerEvent) => {
@@ -549,58 +552,6 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       window.removeEventListener('pointerdown', stop)
     }
   }, [active, index, paused, step.scanPage])
-
-  useEffect(() => {
-    if (!active || paused) return
-    if (step.selector === '.site-h nav' || step.selector === '.language-selector' || step.scanPage) return
-    const element = targetRef.current
-    if (!element) return
-    const onInteraction = (event: Event) => {
-      if (!event.isTrusted) return
-      const target = event.target
-      if (target instanceof Element && target.closest('.feature-tour-card')) return
-      const actionable = target instanceof HTMLElement ? target.closest('button, a, input, select, textarea, summary') : null
-      if (!actionable) return
-      if (step.selector.includes('.analysis-action')) {
-        const page = document.querySelector<HTMLElement>('.analysis-page')
-        if (!page || !(target instanceof HTMLElement) || !target.closest('.analysis-action button')) return
-        const observer = new MutationObserver(() => {
-          if (page.dataset.tourState === 'complete') {
-            observer.disconnect()
-            setPausedStep(null)
-            setIndex(current => Math.min(current + 1, STEPS.length - 1))
-          }
-        })
-        observer.observe(page, { attributes: true, attributeFilter: ['data-tour-state'] })
-        window.setTimeout(() => observer.disconnect(), 120_000)
-        return
-      }
-      if (step.selector.includes('.profile-panel')) {
-        if (!actionable.matches('button') || !actionable.closest('.profile-actions')) return
-      }
-      if (step.selector.includes('.manual-panel')) {
-        if (!actionable.matches('button') || actionable.textContent?.trim().match(/삭제|Remove|削除/)) return
-        const savedCount = element.querySelectorAll('.saved-manual-card').length
-        window.setTimeout(() => {
-          if (element.querySelectorAll('.saved-manual-card').length > savedCount) {
-            setPausedStep(null)
-            setIndex(current => Math.min(current + 1, STEPS.length - 1))
-          }
-        }, 450)
-        return
-      }
-      if (step.selector.includes('.support-library-head') && !actionable.matches('button')) return
-      if (step.selector.includes('.result-panel') || step.page !== currentPage) return
-      setPausedStep(null)
-      setIndex(current => Math.min(current + 1, STEPS.length - 1))
-    }
-    element.addEventListener('click', onInteraction)
-    element.addEventListener('change', onInteraction)
-    return () => {
-      element.removeEventListener('click', onInteraction)
-      element.removeEventListener('change', onInteraction)
-    }
-  }, [active, currentPage, index, paused, step.page, step.selector])
 
   if (!active) return null
   const last = index === STEPS.length - 1
