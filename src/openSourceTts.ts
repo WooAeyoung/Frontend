@@ -40,7 +40,34 @@ export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja',
   const key = language + ':' + text
   let clip = narrationCache.get(key)
   if (!clip) {
-    clip = await synthesizeNarration(text, language, 7)
+    let timer = 0
+    const generated = synthesizeNarration(text, language, 7).then(result => {
+      narrationCache.set(key, result)
+      return result
+    })
+    try {
+      clip = await Promise.race([
+        generated,
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error('Voice preparation timeout')), 5000)
+        }),
+      ])
+    } catch {
+      if (!('speechSynthesis' in window)) throw new Error('Voice unavailable')
+      const utterance = new SpeechSynthesisUtterance(text)
+      utterance.lang = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' }[language]
+      const voice = window.speechSynthesis.getVoices().find(item => item.lang.startsWith(language))
+      if (voice) utterance.voice = voice
+      let finish: () => void = () => undefined
+      const finished = new Promise<void>(resolve => { finish = resolve })
+      utterance.onend = finish
+      utterance.onerror = finish
+      window.speechSynthesis.cancel()
+      window.speechSynthesis.speak(utterance)
+      return { finished, cancel: () => { window.speechSynthesis.cancel(); finish() } }
+    } finally {
+      window.clearTimeout(timer)
+    }
     if (narrationCache.size >= 24) narrationCache.delete(narrationCache.keys().next().value!)
     narrationCache.set(key, clip)
   }
