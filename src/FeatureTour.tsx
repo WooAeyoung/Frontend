@@ -537,8 +537,10 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     let timer = 0
     let stopped = false
     let downward = true
+    let frame = 0
     const stop = () => {
       stopped = true
+      window.cancelAnimationFrame(frame)
       window.clearTimeout(timer)
       window.scrollTo({ top: window.scrollY, behavior: 'instant' })
     }
@@ -549,9 +551,23 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       const bounds = section.getBoundingClientRect()
       const top = Math.max(0, window.scrollY + bounds.top - 80)
       const bottom = Math.max(top, Math.min(document.documentElement.scrollHeight - window.innerHeight, window.scrollY + bounds.bottom - window.innerHeight))
-      window.scrollTo({ top: downward ? bottom : top, behavior: 'smooth' })
+      const from = window.scrollY
+      const destination = downward ? bottom : top
+      const duration = Math.max(2500, Math.abs(destination - from) / 90 * 1000)
+      const started = performance.now()
+      let lastPaint = 0
+      const tick = (now: number) => {
+        if (stopped) return
+        const progress = Math.min(1, (now - started) / duration)
+        if (now - lastPaint >= 33 || progress === 1) {
+          window.scrollTo({ top: from + (destination - from) * progress, behavior: 'instant' })
+          lastPaint = now
+        }
+        if (progress < 1) frame = window.requestAnimationFrame(tick)
+        else timer = window.setTimeout(move, 2000)
+      }
+      frame = window.requestAnimationFrame(tick)
       downward = !downward
-      timer = window.setTimeout(move, 5000)
     }
     timer = window.setTimeout(move, 1200)
     window.addEventListener('wooaeyoung:pause-tour-demos', stop)
