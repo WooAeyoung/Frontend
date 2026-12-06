@@ -478,7 +478,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     timer = window.setTimeout(locate, 100)
     return () => { cancelled = true; window.clearTimeout(timer); window.cancelAnimationFrame(frame) }
-  }, [active, currentPage, index, step.lockScroll, step.page, step.targetId])
+  }, [active, index, step.lockScroll, step.page, step.targetId])
 
   useLayoutEffect(() => {
     if (!active || !rect || !guideRef.current) return
