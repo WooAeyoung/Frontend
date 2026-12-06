@@ -35,22 +35,32 @@ export function cancelPendingNarration() {
   for (const entry of pending.values()) entry.reject(new Error('Narration cancelled'))
   pending.clear()
 }
-const selectedVoices = new Map<string, SpeechSynthesisVoice>()
-export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja', _voiceIndex = 0, _chorus = false) {
-  if (!('speechSynthesis' in window)) throw new Error('Speech playback is unavailable')
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' }[language]
-  const voice = selectedVoices.get(language) ?? window.speechSynthesis.getVoices().find(item => item.lang.toLowerCase().startsWith(language))
-  if (voice) {
-    selectedVoices.set(language, voice)
-    utterance.voice = voice
+const narrationCache = new Map<string, SynthesizedAudio>()
+export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja', _voiceIndex = 7, _chorus = false) {
+  const key = language + ':' + text
+  let clip = narrationCache.get(key)
+  if (!clip) {
+    clip = await synthesizeNarration(text, language, 7)
+    if (narrationCache.size >= 24) narrationCache.delete(narrationCache.keys().next().value!)
+    narrationCache.set(key, clip)
   }
-  utterance.rate = 1
+  const context = new AudioContext({ sampleRate: clip.sampling_rate })
+  const buffer = context.createBuffer(1, clip.audio.length, clip.sampling_rate)
+  buffer.copyToChannel(new Float32Array(clip.audio), 0)
+  const source = context.createBufferSource()
+  source.buffer = buffer
+  source.connect(context.destination)
   let resolveFinished: () => void = () => undefined
   const finished = new Promise<void>(resolve => { resolveFinished = resolve })
-  utterance.onend = resolveFinished
-  utterance.onerror = resolveFinished
-  window.speechSynthesis.speak(utterance)
-  return { finished, cancel: () => { window.speechSynthesis.cancel(); resolveFinished() } }
+  source.onended = () => { resolveFinished(); void context.close() }
+  await context.resume()
+  source.start()
+  return {
+    finished,
+    cancel: () => {
+      try { source.stop() } catch { /* Playback has already ended. */ }
+      resolveFinished()
+      void context.close()
+    },
+  }
 }
