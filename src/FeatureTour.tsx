@@ -96,19 +96,19 @@ const NARRATOR_COPY = {
   ko: {
     dog: '강아지 안내 친구', cat: '고양이 안내 친구', choose: '말하는 친구',
     voice: (_index: number) => `목소리 1`, chorus: '안내 목소리',
-    greeting: (_character: NarratorCharacter) => '안녕하세요, 저는 시연을 할 000입니다.',
+    greeting: (character: NarratorCharacter) => `안녕하세요, 기능을 안내할 ${character === 'dog' ? '몽이' : '하루'}예요.`,
     turnOn: '안내 음성 켜기', turnOff: '안내 음성 끄기',
   },
   en: {
     dog: 'Dog guide', cat: 'Cat guide', choose: 'Speaking character',
     voice: (_index: number) => `Voice 1`, chorus: 'Guide voice',
-    greeting: (_character: NarratorCharacter) => 'Hello, I’m 000, and I’ll be giving the demo.',
+    greeting: (character: NarratorCharacter) => `Hello, I’m ${character === 'dog' ? 'Mongi' : 'Haru'}, your guide.`,
     turnOn: 'Turn narration on', turnOff: 'Turn narration off',
   },
   ja: {
     dog: '犬のガイド', cat: '猫のガイド', choose: '案内キャラクター',
     voice: (_index: number) => `声 1`, chorus: '案内の声',
-    greeting: (_character: NarratorCharacter) => 'こんにちは、デモを担当する000です。',
+    greeting: (character: NarratorCharacter) => `こんにちは、案内を担当する${character === 'dog' ? 'モンイ' : 'ハル'}です。`,
     turnOn: '音声案内をオン', turnOff: '音声案内をオフ',
   },
 } satisfies Record<TourLanguage, {
