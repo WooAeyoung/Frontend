@@ -118,7 +118,7 @@ const NARRATOR_COPY = {
 
 type Rect = { top: number; left: number; width: number; height: number }
 
-const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 9, support: 11 }
+
 
 export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; onLanguageChange: (language: TourLanguage, persist?: boolean) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
   const navigateRef = useRef(onNavigate)
@@ -308,13 +308,13 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   useEffect(() => {
     const followMenu = (event: Event) => {
       if (!active) return
-      const destination = (event as CustomEvent<Page>).detail
-      setIndex(FIRST_STEP_BY_PAGE[destination])
-      setPausedStep(null)
+      clearLanguageDemo()
+      window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
+      setPausedStep(index)
     }
     window.addEventListener('wooaeyoung:tour-page', followMenu)
     return () => window.removeEventListener('wooaeyoung:tour-page', followMenu)
-  }, [active])
+  }, [active, clearLanguageDemo, index])
 
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) return
@@ -386,6 +386,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       navigateRef.current(step.page)
     }
     setRect(null)
+    if (step.targetId === 'language-menu' || step.targetId === 'main-navigation') window.scrollTo({ top: 0, behavior: 'instant' })
     targetRef.current = null
     targetTrackingReady.current = false
     let cancelled = false
@@ -524,7 +525,10 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       timer = window.setTimeout(scanDown, 550)
     })
     const scanDown = (): void => {
-      const bottom = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      const story = document.querySelector<HTMLElement>('.story-root')
+      const bottom = step.page === 'home' && story
+        ? Math.max(0, story.offsetTop + story.offsetHeight - window.innerHeight)
+        : Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
       animate(window.scrollY, bottom, 5_000, () => {
         timer = window.setTimeout(scanUp, 550)
       })
