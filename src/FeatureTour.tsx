@@ -151,6 +151,12 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const [voiceError, setVoiceError] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [rect, setRect] = useState<Rect | null>(null)
+  const [jarvisOpen, setJarvisOpen] = useState(false)
+  useEffect(() => {
+    const update = (event: Event) => setJarvisOpen((event as CustomEvent<boolean>).detail)
+    window.addEventListener('wooaeyoung:jarvis-visibility', update)
+    return () => window.removeEventListener('wooaeyoung:jarvis-visibility', update)
+  }, [])
   const guideRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLElement>(null)
   const targetRef = useRef<HTMLElement | null>(null)
@@ -475,6 +481,11 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   useLayoutEffect(() => {
     if (!active || !rect || !guideRef.current) return
     const guide = guideRef.current.getBoundingClientRect()
+    const panel = jarvisOpen ? document.querySelector('.jarvis-panel')?.getBoundingClientRect() : null
+    if (panel) {
+      setPosition({ side: 'left', left: Math.max(16, panel.left - guide.width - 16), top: Math.max(16, Math.min(panel.top, window.innerHeight - guide.height - 16)) })
+      return
+    }
     if (step.targetId === 'roaming-pet' || step.targetId === 'support-companion') {
       setPosition({ side: 'right', left: 16, top: Math.max(16, window.innerHeight - guide.height - 16) })
       window.requestAnimationFrame(() => { if (targetRef.current) measureTarget(targetRef.current) })
@@ -501,7 +512,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       left: Math.max(margin, Math.min(chosen.left, window.innerWidth - guide.width - margin)),
       top: Math.max(margin, Math.min(chosen.top, window.innerHeight - guide.height - margin)),
     })
-  }, [active, index, rect, settingsOpen, step.targetId])
+  }, [active, index, rect, settingsOpen, step.targetId, jarvisOpen])
 
   useEffect(() => {
     if (!active) return

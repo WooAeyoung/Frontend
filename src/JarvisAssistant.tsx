@@ -291,6 +291,7 @@ export default function JarvisAssistant({ onNavigate, analysis, records, languag
     try { next.start(); setListening(true) } catch { setListening(false) }
   }
 
+  useEffect(() => { window.dispatchEvent(new CustomEvent('wooaeyoung:jarvis-visibility', { detail: open })) }, [open])
   return <aside className="jarvis-root" aria-label={t.assistant}>
     {open && <section className="jarvis-panel" aria-label={t.panel}>
       <header className="jarvis-top"><div className="jarvis-identity"><span className="jarvis-monogram">J</span><div><b>JARVIS</b><small><i /> {t.status}</small></div></div><div className="jarvis-tools"><button type="button" onClick={() => setSpeak(value => !value)} aria-pressed={speak} title={speak ? t.voiceOff : t.voiceOn} aria-label={speak ? t.voiceOff : t.voiceOn}>{speak ? <Volume2 size={16} /> : <VolumeX size={16} />}</button><button type="button" onClick={() => setOpen(false)} aria-label={t.close}><X size={17} /></button></div></header>
