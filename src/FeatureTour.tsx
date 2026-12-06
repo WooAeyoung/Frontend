@@ -389,7 +389,9 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     const onPointerMove = (event: PointerEvent) => {
       const target = event.target
-      if (target instanceof Element && target.closest('.feature-tour-card')) {
+      const bounds = guideRef.current?.getBoundingClientRect()
+      const nearby = bounds && event.clientX >= bounds.left - 80 && event.clientX <= bounds.right + 80 && event.clientY >= bounds.top - 80 && event.clientY <= bounds.bottom + 80
+      if (nearby || (target instanceof Element && target.closest('.feature-tour-guide'))) {
         window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
       }
     }
