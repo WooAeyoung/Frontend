@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Move, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Settings2, Volume2, VolumeX, X } from 'lucide-react'
 import type { Page } from './Home'
 import { speakNarration } from './openSourceTts'
 import './feature-tour.css'
 
-const STORAGE_KEY = 'wooaeyoung.feature-tour.v1'
+const STORAGE_KEY = 'wooaeyoung.feature-tour.v2'
 const CHARACTER_KEY = 'wooaeyoung.feature-tour.character'
 const VOICE_ENABLED_KEY = 'wooaeyoung.feature-tour.voice'
 
@@ -21,7 +21,7 @@ type TourStep = {
 
 type TourLanguage = 'ko' | 'en' | 'ja'
 type NarratorCharacter = 'dog' | 'cat'
-type TourCopy = { steps: Omit<TourStep, 'page' | 'selector' | 'scanPage' | 'lockScroll'>[]; label: string; move: string; moveAria: string; close: string; interaction: string; skip: string; finish: string; previous: string; next: string; previousAria: string; progress: (current: number, total: number) => string }
+type TourCopy = { steps: Omit<TourStep, 'page' | 'selector' | 'scanPage' | 'lockScroll'>[]; label: string; move: string; moveAria: string; close: string; interaction: string; skip: string; finish: string; previous: string; next: string; previousAria: string; settings: string; progress: (current: number, total: number) => string }
 
 const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
   en: {
@@ -43,7 +43,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
       { eyebrow: 'JARVIS', title: 'Ask about your pet’s results', description: 'JARVIS can summarize available analyses and explain nutrients. Open it with the JARVIS button at the bottom of any page.' },
       { eyebrow: 'On-screen pet', title: 'Meet your little companion around the site', description: 'Move the pet around, or use its settings to pause walking, hide it, and bring it back.' },
     ],
-    label: 'Feature tour', move: 'Feature tour · Move', moveAria: 'Move the tour card. Use arrow keys to move and Home to reset.', close: 'Close feature tour', interaction: 'You can still click menus and use the page while the tour is open.', skip: 'Skip tour', finish: 'Finish tour', previous: 'Previous', next: 'Next', previousAria: 'Previous feature', progress: (current, total) => `Step ${current} of ${total}`,
+    label: 'Feature tour', move: 'Feature tour · Move', moveAria: 'Move the tour card. Use arrow keys to move and Home to reset.', close: 'Close feature tour', interaction: 'Try the highlighted control to continue.', skip: 'Skip tour', finish: 'Finish tour', previous: 'Previous', next: 'Next', previousAria: 'Previous feature', settings: 'Guide settings', progress: (current, total) => `Step ${current} of ${total}`,
   },
   ja: {
     steps: [
@@ -64,7 +64,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
       { eyebrow: 'JARVIS', title: 'ペットの分析結果について質問', description: 'JARVISは分析結果の要約や栄養素の説明をお手伝いします。各ページ下部のJARVISボタンから開けます。' },
       { eyebrow: '画面のペット', title: '画面を一緒に歩く小さな友だち', description: 'ペットを好きな場所へ移動できます。設定から歩行を停止したり、非表示にしたり、再び表示できます。' },
     ],
-    label: '機能案内', move: '機能案内 · 移動', moveAria: '案内カードを移動します。矢印キーで移動、Homeキーで位置をリセットします。', close: '機能案内を閉じる', interaction: '案内中もメニューや画面の機能を直接操作できます。', skip: 'スキップ', finish: '案内を終了', previous: '戻る', next: '次へ', previousAria: '前の機能', progress: (current, total) => `${total}段階中 ${current}段階目`,
+    label: '機能案内', move: '機能案内 · 移動', moveAria: '案内カードを移動します。矢印キーで移動、Homeキーで位置をリセットします。', close: '機能案内を閉じる', interaction: 'ハイライトされた機能を操作してみましょう。', skip: 'スキップ', finish: '案内を終了', previous: '戻る', next: '次へ', previousAria: '前の機能', settings: '案内の設定', progress: (current, total) => `${total}段階中 ${current}段階目`,
   },
 }
 
@@ -114,7 +114,7 @@ const NARRATOR_COPY = {
 
 type Rect = { top: number; left: number; width: number; height: number }
 
-const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 8, support: 10 }
+const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 9, support: 11 }
 
 export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; onLanguageChange: (language: TourLanguage, persist?: boolean) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
   const [active, setActive] = useState(false)
@@ -140,6 +140,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const [speaking, setSpeaking] = useState(false)
   const [voiceLoading, setVoiceLoading] = useState(false)
   const [voiceError, setVoiceError] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [rect, setRect] = useState<Rect | null>(null)
   const cardRef = useRef<HTMLElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
@@ -191,7 +192,10 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   }, [active, index, moveCard, position])
   const music = useRef<HTMLAudioElement | null>(null)
   const step = language === 'ko' ? STEPS[index] : { ...STEPS[index], ...TOUR_COPY[language].steps[index] }
-  const copy = language === 'ko' ? null : TOUR_COPY[language]
+  const copy: TourCopy = language === 'ko' ? {
+    steps: STEPS.map(({ page: _page, selector: _selector, scanPage: _scanPage, lockScroll: _lockScroll, ...copyStep }) => copyStep),
+    label: '기능 둘러보기', move: '기능 안내 · 이동', moveAria: '안내 말풍선 이동', close: '기능 안내 닫기', interaction: '강조된 기능을 직접 사용해 보세요.', skip: '건너뛰기', finish: '안내 닫기', previous: '이전', next: '다음', previousAria: '이전 기능', settings: '안내 설정', progress: (current, total) => `${total}단계 중 ${current}단계`,
+  } : TOUR_COPY[language]
   const stepRef = useRef(step)
   const narratorCopy = NARRATOR_COPY[language]
   const liveAnalysisElement = step.page === 'analysis' && step.selector.includes('.result-panel')
@@ -299,7 +303,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       if (!active) return
       const destination = (event as CustomEvent<Page>).detail
       setIndex(FIRST_STEP_BY_PAGE[destination])
-      setPausedStep(FIRST_STEP_BY_PAGE[destination])
+      setPausedStep(null)
     }
     window.addEventListener('wooaeyoung:tour-page', followMenu)
     return () => window.removeEventListener('wooaeyoung:tour-page', followMenu)
@@ -336,8 +340,10 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     if (!active) return
     const pause = (event: Event) => {
       if (!event.isTrusted) return
+      const target = event.target
+      if (target instanceof HTMLElement && target.closest('.feature-tour-card')) return
       clearLanguageDemo()
-      if (!paused) window.scrollTo({ top: window.scrollY, left: window.scrollX, behavior: 'instant' })
+      if (!paused && !step.scanPage) window.scrollTo({ top: window.scrollY, left: window.scrollX, behavior: 'instant' })
       window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
       setPausedStep(index)
     }
@@ -354,7 +360,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       window.removeEventListener('wheel', pause, true)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [active, clearLanguageDemo, close, index, paused])
+  }, [active, clearLanguageDemo, close, index, paused, step.scanPage])
 
   useLayoutEffect(() => {
     if (!active) return
@@ -388,11 +394,30 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
           width: Math.min(window.innerWidth - Math.max(8, next.left - padding) - 8, next.width + padding * 2),
           height: Math.min(window.innerHeight - Math.max(8, next.top - padding) - 8, next.height + padding * 2),
         })
+        setPosition(null)
       }, fullyVisible && !revealExactTarget ? 80 : 900)
     }
     timer = window.setTimeout(locate, 100)
     return () => { cancelled = true; window.clearTimeout(timer) }
   }, [active, currentPage, index, onNavigate, paused, step.lockScroll, step.page, step.selector])
+
+  useLayoutEffect(() => {
+    if (!active || !rect || position || !cardRef.current) return
+    const card = cardRef.current.getBoundingClientRect()
+    const gap = 16
+    const candidates = [
+      { left: rect.left + rect.width + gap, top: rect.top + rect.height / 2 - card.height / 2 },
+      { left: rect.left - card.width - gap, top: rect.top + rect.height / 2 - card.height / 2 },
+      { left: rect.left + rect.width / 2 - card.width / 2, top: rect.top + rect.height + gap },
+      { left: rect.left + rect.width / 2 - card.width / 2, top: rect.top - card.height - gap },
+    ]
+    const fits = candidates.find(candidate => candidate.left >= 8 && candidate.top >= 8 && candidate.left + card.width <= window.innerWidth - 8 && candidate.top + card.height <= window.innerHeight - 8)
+    const chosen = fits ?? candidates[0]
+    setPosition({
+      left: Math.max(8, Math.min(chosen.left, window.innerWidth - card.width - 8)),
+      top: Math.max(8, Math.min(chosen.top, window.innerHeight - card.height - 8)),
+    })
+  }, [active, index, position, rect])
 
   useEffect(() => {
     if (!active) return
@@ -455,89 +480,81 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
 
   useEffect(() => {
     if (!active || paused) return
-    const timers: number[] = []
-    if (step.selector === '#nearby-vets') {
-      timers.push(window.setTimeout(() => {
-        document.querySelector<HTMLButtonElement>('.support-medical-guide button')?.click()
-        timers.push(window.setTimeout(() => document.querySelector<HTMLButtonElement>('.vet-head button')?.click(), 700))
-      }, 500))
-    }
-    if (step.selector.includes('.roaming-pet')) {
-      timers.push(window.setTimeout(() => window.dispatchEvent(new CustomEvent('wooaeyoung:demo-pet')), 450))
-    }
-    if (step.selector === '.jarvis-toggle') {
-      timers.push(window.setTimeout(() => window.dispatchEvent(new CustomEvent('wooaeyoung:demo-jarvis')), 450))
-    }
-    if (step.selector === '.records-page' || step.selector === '.records-workspace, .records-empty') {
-      timers.push(window.setTimeout(() => window.dispatchEvent(new CustomEvent('wooaeyoung:demo-records')), 450))
-    }
-    if (step.selector === '.support-library-head') {
-      timers.push(window.setTimeout(() => window.dispatchEvent(new CustomEvent('wooaeyoung:demo-support-search')), 450))
-    }
-    if (step.selector === '.support-library-main') {
-      const runSupportCycle = (): void => {
-        document.querySelectorAll<HTMLButtonElement>('.support-library-categories>button')[0]?.click()
-        timers.push(window.setTimeout(() => document.querySelectorAll<HTMLButtonElement>('.support-guide-list>button')[1]?.click(), 1_100))
-        timers.push(window.setTimeout(() => document.querySelectorAll<HTMLButtonElement>('.support-guide-list>button')[2]?.click(), 2_200))
-        timers.push(window.setTimeout(() => document.querySelectorAll<HTMLButtonElement>('.support-library-categories>button')[1]?.click(), 3_300))
-        timers.push(window.setTimeout(() => document.querySelectorAll<HTMLButtonElement>('.support-guide-list>button')[0]?.click(), 4_400))
-        timers.push(window.setTimeout(() => document.querySelectorAll<HTMLButtonElement>('.support-library-categories>button')[2]?.click(), 5_500))
-        timers.push(window.setTimeout(runSupportCycle, 6_800))
+    if (step.selector === '.site-h nav' || step.selector === '.language-selector' || step.scanPage) return
+    const element = document.querySelector<HTMLElement>(step.selector)
+    if (!element) return
+    const onInteraction = (event: Event) => {
+      if (!event.isTrusted) return
+      const target = event.target
+      if (target instanceof HTMLElement && target.closest('.feature-tour-card')) return
+      const actionable = target instanceof HTMLElement ? target.closest('button, a, input, select, textarea, summary') : null
+      if (!actionable) return
+      if (step.selector.includes('.analysis-action')) {
+        const page = document.querySelector<HTMLElement>('.analysis-page')
+        if (!page || !(target instanceof HTMLElement) || !target.closest('.analysis-action button')) return
+        const observer = new MutationObserver(() => {
+          if (page.dataset.tourState === 'complete') {
+            observer.disconnect()
+            setPausedStep(null)
+            setIndex(current => Math.min(current + 1, STEPS.length - 1))
+          }
+        })
+        observer.observe(page, { attributes: true, attributeFilter: ['data-tour-state'] })
+        window.setTimeout(() => observer.disconnect(), 120_000)
+        return
       }
-      timers.push(window.setTimeout(runSupportCycle, 450))
+      if (step.selector.includes('.profile-panel')) {
+        if (!actionable.matches('button') || !actionable.closest('.profile-actions')) return
+      }
+      if (step.selector.includes('.manual-panel')) {
+        if (!actionable.matches('button') || actionable.textContent?.trim().match(/삭제|Remove|削除/)) return
+        const savedCount = element.querySelectorAll('.saved-manual-card').length
+        window.setTimeout(() => {
+          if (element.querySelectorAll('.saved-manual-card').length > savedCount) {
+            setPausedStep(null)
+            setIndex(current => Math.min(current + 1, STEPS.length - 1))
+          }
+        }, 450)
+        return
+      }
+      if (step.selector.includes('.support-library-head') && !actionable.matches('button')) return
+      if (step.selector.includes('.result-panel') || step.page !== currentPage) return
+      setPausedStep(null)
+      setIndex(current => Math.min(current + 1, STEPS.length - 1))
     }
+    element.addEventListener('click', onInteraction)
+    element.addEventListener('change', onInteraction)
     return () => {
-      timers.forEach(timer => window.clearTimeout(timer))
-      if (step.selector === '.records-page' || step.selector === '.records-workspace, .records-empty') window.dispatchEvent(new CustomEvent('wooaeyoung:cancel-records-demo'))
-      if (step.selector === '.support-library-head') window.dispatchEvent(new CustomEvent('wooaeyoung:cancel-support-search'))
+      element.removeEventListener('click', onInteraction)
+      element.removeEventListener('change', onInteraction)
     }
-  }, [active, index, paused, step.selector])
+  }, [active, currentPage, index, paused, step.page, step.selector])
 
   if (!active) return null
   const last = index === STEPS.length - 1
-  const petTarget = (step.selector === '.support-page .pet-companion' || index === STEPS.length - 1) && rect
-  const targetSide = petTarget ? `${rect.left + rect.width / 2 > window.innerWidth / 2 ? 'target-right' : 'target-left'} ${rect.top + rect.height / 2 > window.innerHeight / 2 ? 'target-bottom' : 'target-top'}` : ''
+  const mascot = character === 'dog' ? <img src="/pets/dog-transparent.png" alt="" /> : '🐱'
+  const tourGroup = [0, 2, 4, 5, 6, 7, 9, 11].includes(index)
+    ? language === 'en' ? 'CORE' : language === 'ja' ? '基本' : '핵심 기능'
+    : language === 'en' ? 'DETAILS' : language === 'ja' ? '詳細' : '세부 기능'
 
   return <div className="feature-tour" role="region" aria-label={copy?.label ?? '기능 둘러보기'} aria-live="polite" data-tour-step={index + 1}>
-    <div className="feature-tour-shade" />
+    <div className="feature-tour-shade" aria-hidden="true" />
     {rect && <div className="feature-tour-spotlight" style={rect} aria-hidden="true" />}
-    <section ref={cardRef} className={`feature-tour-card ${index >= 7 ? 'is-left' : ''} ${petTarget ? `avoid-target ${targetSide}` : ''}`} style={position ? { ...position, right: 'auto', bottom: 'auto' } : undefined}>
+    <section ref={cardRef} className={`feature-tour-card ${position ? 'is-positioned' : ''}`} style={position ? { left: position.left, top: position.top, right: 'auto', bottom: 'auto' } : undefined}>
       <div className="feature-tour-card-head">
-        <button type="button" className="feature-tour-move" aria-label={copy?.moveAria ?? '안내창 위치 이동. 방향키로 이동, 홈 키로 초기화'}
-          onPointerDown={event => {
-            const card = cardRef.current?.getBoundingClientRect()
-            if (!card || !event.isPrimary || event.button !== 0) return
-            drag.current = { id: event.pointerId, x: event.clientX - card.left, y: event.clientY - card.top }
-            event.currentTarget.setPointerCapture(event.pointerId)
-            moveCard(card.left, card.top)
-          }}
-          onPointerMove={event => {
-            const start = drag.current
-            if (start?.id === event.pointerId) moveCard(event.clientX - start.x, event.clientY - start.y)
-          }}
-          onLostPointerCapture={() => { drag.current = null }}
-          onKeyDown={event => {
-            const card = cardRef.current?.getBoundingClientRect()
-            if (!card) return
-            const offsets: Record<string, [number, number]> = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }
-            const offset = offsets[event.key]
-            if (event.key === 'Home') {
-              event.preventDefault()
-              setPosition(null)
-            } else if (offset) {
-              event.preventDefault()
-              moveCard(card.left + offset[0], card.top + offset[1])
-            }
-          }}><Move size={16} /> {copy?.move ?? '기능 둘러보기 · 이동'}</button>
-        <button type="button" onClick={close} aria-label={copy?.close ?? '기능 안내 닫기'}><X size={18} /></button>
+        <span className="feature-tour-mascot" aria-hidden="true">{mascot}</span>
+        <span className="feature-tour-step-label"><b>{tourGroup}</b> · {String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}<br />{step.eyebrow}</span>
+        <div className="feature-tour-quick-actions">
+          <button type="button" onClick={() => setSettingsOpen(open => !open)} aria-label={copy.settings} aria-expanded={settingsOpen}><Settings2 size={16} /></button>
+          <button type="button" onClick={close} aria-label={copy.close}><X size={17} /></button>
+        </div>
       </div>
-      <div className="feature-tour-progress" aria-label={copy?.progress(index + 1, STEPS.length) ?? `${STEPS.length}단계 중 ${index + 1}단계`}><i style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} /></div>
-      <small>{String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')} · {step.eyebrow}</small>
+      <div className="feature-tour-progress" aria-label={copy.progress(index + 1, STEPS.length)}><i style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} /></div>
       <h2>{step.title}</h2>
       <p>{liveAnalysisDescription}</p>
-      <p className="feature-tour-interaction"><span aria-hidden="true">{character === 'dog' ? '🐶' : '🐱'}</span><span>{step.coach ?? (copy?.interaction ?? '안내 중에도 메뉴와 화면 기능을 직접 눌러보실 수 있어요.')}</span></p>
-      <div className={`feature-tour-narrator ${speaking ? 'is-speaking' : ''}`}>
-        <div className="feature-tour-narrator-avatar" aria-hidden="true">{character === 'dog' ? '🐶' : '🐱'}</div>
+      <p className="feature-tour-interaction"><span>{step.coach ?? copy.interaction}</span></p>
+      {settingsOpen && <div className="feature-tour-narrator">
+        <div className={`feature-tour-narrator-avatar ${speaking ? 'is-speaking' : ''}`} aria-hidden="true">{mascot}</div>
         <div className="feature-tour-narrator-info">
           <strong>{character === 'dog' ? narratorCopy.dog : narratorCopy.cat}</strong>
           <small>{voiceLoading ? (language === 'ko' ? '음성 모델을 준비하고 있어요…' : language === 'ja' ? '音声モデルを準備しています…' : 'Preparing voice model…') : voiceError ? (language === 'ko' ? '음성을 불러오지 못했어요. 다시 시도해 주세요.' : language === 'ja' ? '音声を読み込めませんでした。もう一度お試しください。' : 'Voice could not load. Please retry.') : index === 0 ? narratorCopy.chorus : narratorCopy.voice(((index - 1) % 10) + 1)}</small>
@@ -551,11 +568,12 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
           <button type="button" aria-label={voiceEnabled ? narratorCopy.turnOff : narratorCopy.turnOn} aria-pressed={voiceEnabled} onClick={() => setVoiceEnabled(enabled => { const next = !enabled; localStorage.setItem(VOICE_ENABLED_KEY, next ? 'on' : 'off'); return next })}>{voiceEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
         </div>
       </div>
+      }
       <div className="feature-tour-actions">
-        <button type="button" className="feature-tour-skip" onClick={close}>{last ? copy?.finish ?? '안내 닫기' : copy?.skip ?? '건너뛰기'}</button>
+        <button type="button" className="feature-tour-skip" onClick={close}>{last ? copy.finish : copy.skip}</button>
         <div>
-          <button type="button" onClick={() => { if (index === 2) startLanguageDemo(); setPausedStep(null); setIndex(current => Math.max(0, current - 1)) }} disabled={index === 0} aria-label={copy?.previousAria ?? '이전 기능'}><ChevronLeft size={17} /> {copy?.previous ?? '이전'}</button>
-          <button type="button" className="feature-tour-next" onClick={() => { if (last) close(); else { if (index === 0) startLanguageDemo(); else clearLanguageDemo(); setPausedStep(null); setIndex(current => Math.min(current + 1, STEPS.length - 1)) } }}>{last ? copy?.finish ?? '둘러보기 완료' : <>{copy?.next ?? '다음'} <ChevronRight size={17} /></>}</button>
+          <button type="button" onClick={() => { if (index === 2) startLanguageDemo(); setPausedStep(null); setIndex(current => Math.max(0, current - 1)) }} disabled={index === 0} aria-label={copy.previousAria}><ChevronLeft size={17} /> {copy.previous}</button>
+          <button type="button" className="feature-tour-next" onClick={() => { if (last) close(); else { if (index === 0) startLanguageDemo(); else clearLanguageDemo(); setPausedStep(null); setIndex(current => Math.min(current + 1, STEPS.length - 1)) } }}>{last ? copy.finish : <>{copy.next} <ChevronRight size={17} /></>}</button>
         </div>
       </div>
     </section>
