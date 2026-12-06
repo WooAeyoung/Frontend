@@ -289,10 +289,10 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   useEffect(() => {
     setArrived(false)
     setDetailsOpen(false)
-    if (!active || !position || !rect) return
+    if (!active) return
     const timer = window.setTimeout(() => setArrived(true), 550)
     return () => window.clearTimeout(timer)
-  }, [active, index, position?.left, position?.top])
+  }, [active, index])
 
   useEffect(() => {
     if (!active || !arrived) return
