@@ -121,6 +121,8 @@ type Rect = { top: number; left: number; width: number; height: number }
 const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 9, support: 11 }
 
 export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; onLanguageChange: (language: TourLanguage, persist?: boolean) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
+  const navigateRef = useRef(onNavigate)
+  navigateRef.current = onNavigate
   const [active, setActive] = useState(false)
   const [index, setIndex] = useState(0)
   const [pausedStep, setPausedStep] = useState<number | null>(null)
@@ -267,7 +269,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   }, [active, character, index, language, paused, voiceEnabled])
 
   useEffect(() => {
-    const audio = new Audio('/audio/first-snow-moment.mp3')
+    const audio = new Audio('/audio/ordinary-miracle.mp3')
     audio.loop = true
     audio.preload = 'auto'
     audio.volume = .28
@@ -346,7 +348,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     const pause = (event: Event) => {
       if (!event.isTrusted) return
       const target = event.target
-      if (target instanceof HTMLElement && target.closest('.feature-tour-card')) {
+      if (target instanceof Element && target.closest('.feature-tour-card')) {
         window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
         return
       }
@@ -362,7 +364,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     const onPointerMove = (event: PointerEvent) => {
       const target = event.target
-      if (target instanceof HTMLElement && target.closest('.feature-tour-card')) {
+      if (target instanceof Element && target.closest('.feature-tour-card')) {
         window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
       }
     }
@@ -381,7 +383,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   useLayoutEffect(() => {
     if (!active) return
     if (currentPage !== step.page) {
-      onNavigate(step.page)
+      navigateRef.current(step.page)
     }
     if (paused) return
     setRect(null)
@@ -450,7 +452,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     timer = window.setTimeout(locate, 100)
     return () => { cancelled = true; window.clearTimeout(timer); window.cancelAnimationFrame(frame) }
-  }, [active, currentPage, index, onNavigate, paused, step.lockScroll, step.page, step.targetId])
+  }, [active, currentPage, index, paused, step.lockScroll, step.page, step.targetId])
 
   useLayoutEffect(() => {
     if (!active || !rect || !guideRef.current) return
@@ -554,7 +556,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     const onInteraction = (event: Event) => {
       if (!event.isTrusted) return
       const target = event.target
-      if (target instanceof HTMLElement && target.closest('.feature-tour-card')) return
+      if (target instanceof Element && target.closest('.feature-tour-card')) return
       const actionable = target instanceof HTMLElement ? target.closest('button, a, input, select, textarea, summary') : null
       if (!actionable) return
       if (step.selector.includes('.analysis-action')) {
