@@ -30,7 +30,10 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
       { eyebrow: 'Language', title: 'Choose the language you prefer', description: 'This step switches the language menu to English and Japanese, then back to your starting language. Choose a language yourself to stop the demo.' },
       { eyebrow: 'Main menu', title: 'Go straight to the feature you need', description: 'Open Home, About Us, Nutrition analysis, Pet records, or Support whenever you need them.' },
       { eyebrow: 'About Us', title: 'Learn about our standards and principles', description: 'See how Wooaeyoung organizes nutrition information and helps you understand results with care.' },
-      { eyebrow: 'Nutrition analysis', title: 'Review everything your pet eats', description: 'Enter your pet’s profile, food, and supplements to review nutrient levels and suggested next steps.' },
+      { eyebrow: 'Nutrition analysis · Profile', title: 'Start with your pet’s profile', description: 'Choose dog or cat, enter age and weight, then save the profile. The guide character can follow the selected species.' },
+      { eyebrow: 'Nutrition analysis · Products', title: 'Add food and supplements', description: 'Enter a product and its label values, or use the label scan draft and confirm the extracted values before saving.' },
+      { eyebrow: 'Nutrition analysis · Run', title: 'Start the analysis when you are ready', description: 'The button becomes available after required information is complete. The guide points it out but does not submit your real information.' },
+      { eyebrow: 'Nutrition analysis · Results', title: 'Read only results that were actually calculated', description: 'If an analysis exists, review its status counts, priority nutrients, charts, and one-line summary. If it has not run, no nutrient result is shown yet.' },
       { eyebrow: 'Pet records', title: 'Keep analysis and daily care together', description: 'Review today’s wellbeing, nutrition records, health trends, and records for each pet.' },
       { eyebrow: 'Import and manage records', title: 'Bring in reports and manage saved records', description: 'Use “Import JSON/PDF” in Nutrition records to bring in a report. Find delete options under More or Profile settings. The tour previews these controls without deleting anything.' },
       { eyebrow: 'Search the care guide', title: 'Find answers to your questions', description: 'Enter a keyword in Support search to find relevant help articles.' },
@@ -48,7 +51,10 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
       { eyebrow: '言語設定', title: '使いやすい言語に切り替え', description: '言語メニューが英語・日本語に切り替わり、元の言語に戻る様子を表示します。自分で言語を選ぶと自動表示が止まります。' },
       { eyebrow: 'メインメニュー', title: '必要な機能へすぐに移動', description: 'ホーム、About Us、栄養分析、ペットの記録、サポートをいつでも開けます。' },
       { eyebrow: 'About Us', title: '分析基準とサービスの方針', description: 'ウエヨンが栄養情報をどのような基準で整理し、結果を理解するお手伝いをしているかをご紹介します。' },
-      { eyebrow: '栄養分析', title: '食べているものをまとめて確認', description: 'ペットのプロフィール、フード、サプリを入力すると、栄養素の状態と次の確認ポイントを見られます。' },
+      { eyebrow: '栄養分析 · プロフィール', title: 'まずペットのプロフィールを登録', description: '犬・猫を選び、年齢と体重を入力して保存します。案内キャラクターは選んだ種類に合わせられます。' },
+      { eyebrow: '栄養分析 · 製品', title: 'フードやサプリを追加', description: '製品とラベルの値を入力するか、ラベル読み取りの下書きを確認して保存します。' },
+      { eyebrow: '栄養分析 · 分析', title: '準備ができたら分析を開始', description: '必要項目を入力するとボタンが有効になります。案内中に実際の情報を送信することはありません。' },
+      { eyebrow: '栄養分析 · 結果', title: '実際に計算された結果を確認', description: '分析済みなら判定数、優先項目、グラフ、要約を確認できます。まだ分析していない場合、判定結果は表示されません。' },
       { eyebrow: 'ペットの記録', title: '分析と毎日のケアをまとめて管理', description: '今日の体調、栄養記録、健康の推移、ほかのペットの記録を確認できます。' },
       { eyebrow: '記録の取り込み・管理', title: 'レポートを取り込み、記録を管理', description: '栄養記録の「JSON/PDFを読み込む」からレポートを取り込めます。「その他」やプロフィール管理から削除メニューを確認できます。この案内では削除を実行しません。' },
       { eyebrow: 'ケアガイドを検索', title: '知りたいことをすぐに検索', description: 'サポートの検索欄にキーワードを入力すると、関連するヘルプを探せます。' },
@@ -67,6 +73,10 @@ const STEPS: TourStep[] = [
   { page: 'home', selector: '.language-selector', eyebrow: '언어 설정', title: '편한 언어로 바꿔서 이용하기', description: '이 단계에서는 언어 메뉴가 영어와 일본어로 바뀌었다가 원래 언어로 돌아오는 모습을 보여드려요. 직접 선택하시면 자동 시연은 멈춰요.', coach: '위쪽 언어 선택 메뉴가 자동으로 바뀌는 걸 확인해 보세요.' },
   { page: 'home', selector: '.site-h nav', eyebrow: '전체 메뉴', title: '필요한 기능으로 바로 이동', description: '홈, 우애영 소개, 영양제 분석, 반려동물 기록, 고객센터를 언제든 바로 열 수 있어요.', coach: '강조된 메뉴를 직접 눌러도 둘러보기는 해당 기능으로 이어져요.' },
   { page: 'about', selector: '.about-page', eyebrow: 'About Us', title: '분석 기준과 서비스 원칙', description: '우애영이 어떤 기준으로 영양 정보를 정리하고, 보호자가 결과를 안전하게 활용하도록 돕는지 확인할 수 있어요.', coach: '위에서 아래로 이동하면서 서비스 원칙과 분석 기준을 볼게요.', scanPage: true },
+  { page: 'analysis', selector: '.analysis-page .profile-panel', eyebrow: '영양 분석 · 프로필', title: '반려동물 정보를 먼저 등록해요', description: '강아지·고양이와 나이, 체중을 입력하고 프로필을 저장해요. 안내 캐릭터도 선택한 종에 맞출 수 있어요.', coach: '프로필의 종 선택과 저장 위치를 확인해 보세요.' },
+  { page: 'analysis', selector: '.analysis-page .manual-panel', eyebrow: '영양 분석 · 제품 입력', title: '먹는 사료와 영양제를 더해요', description: '제품과 라벨의 영양값을 직접 입력하거나 사진에서 초안을 추출할 수 있어요. 추출된 값은 확인한 뒤 저장해요.', coach: '제품명, 하루 급여량, 라벨 값과 사진 초안 입력 위치를 살펴볼게요.' },
+  { page: 'analysis', selector: '.analysis-page .analysis-action', eyebrow: '영양 분석 · 분석 시작', title: '준비가 되면 분석을 시작해요', description: '필수 정보가 갖춰지면 분석 버튼이 활성화돼요. 둘러보기에서는 버튼 위치만 안내하고 실제 분석은 실행하지 않아요.', coach: '필수 정보와 실행 버튼의 상태를 확인해 보세요.' },
+  { page: 'analysis', selector: '.analysis-page .result-panel, .analysis-page .result-placeholder, .analysis-page .err[role="alert"]', eyebrow: '영양 분석 · 결과', title: '실제로 계산된 결과만 확인해요', description: '분석을 마쳤다면 판정 수, 먼저 볼 성분, 그래프와 한 줄 요약을 확인할 수 있어요. 아직 분석 전이라면 결과가 없다고 안내해요.', coach: '분석 상태에 맞는 결과 안내를 보여드릴게요.' },
   { page: 'analysis', selector: '.analysis-page', eyebrow: '영양제 분석', title: '급여 내용을 모아 맞춤 분석', description: '반려동물 정보와 사료·영양제를 입력하면 영양소별 적정·부족·주의·과다 상태와 다음 행동을 한 화면에서 확인할 수 있어요.', coach: '프로필부터 결과까지 화면을 내려가며 살펴볼게요.', scanPage: true },
   { page: 'records', selector: '.records-page', eyebrow: '반려동물 기록', title: '분석과 일상 기록을 이어서 관리', description: '오늘 상태, 영양 기록, 건강 추이와 다른 반려동물을 순서대로 반복해서 보여드려요.', coach: '오늘 관리부터 건강 변화까지 화면과 기록을 차례로 보여드릴게요.', scanPage: true },
   { page: 'records', selector: '.records-workspace, .records-empty', eyebrow: '기록 가져오기·관리', title: '외부 리포트를 가져오고 안전하게 정리', description: '영양 기록의 “JSON/PDF 파일 불러오기”로 다른 곳에서 저장한 리포트를 가져올 수 있어요. 더보기와 프로필 관리에서 삭제 메뉴를 찾을 수 있으며, 둘러보기에서는 위치만 보여주고 실제 삭제는 실행하지 않아요.', coach: '가져오기와 삭제 메뉴 위치를 짚어드릴게요. 실제 삭제는 하지 않아요.' },
@@ -104,7 +114,7 @@ const NARRATOR_COPY = {
 
 type Rect = { top: number; left: number; width: number; height: number }
 
-const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 5, support: 7 }
+const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 8, support: 10 }
 
 export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, currentPage, language = 'ko' }: { onNavigate: (page: Page) => void; onLanguageChange: (language: TourLanguage, persist?: boolean) => void; requestKey: number; currentPage: Page; language?: TourLanguage }) {
   const [active, setActive] = useState(false)
@@ -114,6 +124,16 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const [character, setCharacter] = useState<NarratorCharacter>(() => {
     try { return localStorage.getItem(CHARACTER_KEY) === 'cat' ? 'cat' : 'dog' } catch { return 'dog' }
   })
+  useEffect(() => {
+    const syncCharacter = (event: Event) => {
+      const species = (event as CustomEvent<'DOG' | 'CAT'>).detail
+      const next: NarratorCharacter = species === 'CAT' ? 'cat' : 'dog'
+      setCharacter(next)
+      try { localStorage.setItem(CHARACTER_KEY, next) } catch { /* storage can be unavailable */ }
+    }
+    window.addEventListener('wooaeyoung:tour-species', syncCharacter)
+    return () => window.removeEventListener('wooaeyoung:tour-species', syncCharacter)
+  }, [])
   const [voiceEnabled, setVoiceEnabled] = useState(() => {
     try { return localStorage.getItem(VOICE_ENABLED_KEY) !== 'off' } catch { return true }
   })
@@ -173,8 +193,25 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const step = language === 'ko' ? STEPS[index] : { ...STEPS[index], ...TOUR_COPY[language].steps[index] }
   const copy = language === 'ko' ? null : TOUR_COPY[language]
   const stepRef = useRef(step)
-  stepRef.current = step
   const narratorCopy = NARRATOR_COPY[language]
+  const liveAnalysisElement = step.page === 'analysis' && step.selector.includes('.result-panel')
+    ? document.querySelector<HTMLElement>('.analysis-page')
+    : null
+  const liveAnalysisState = liveAnalysisElement?.dataset.tourState
+  const liveAnalysisDescription = step.selector.includes('.result-panel') && step.page === 'analysis'
+    ? liveAnalysisState === 'complete'
+      ? language === 'en'
+        ? `This saved view shows ${liveAnalysisElement?.dataset.low ?? 0} low, ${liveAnalysisElement?.dataset.ok ?? 0} adequate, ${liveAnalysisElement?.dataset.caution ?? 0} caution, and ${liveAnalysisElement?.dataset.high ?? 0} high results. Check the priority list, chart, and one-line summary; this is not a diagnosis.`
+        : language === 'ja'
+          ? `現在の結果は不足${liveAnalysisElement?.dataset.low ?? 0}件、適正${liveAnalysisElement?.dataset.ok ?? 0}件、注意${liveAnalysisElement?.dataset.caution ?? 0}件、過剰${liveAnalysisElement?.dataset.high ?? 0}件です。優先項目、グラフ、要約を確認してください。診断ではありません。`
+          : `현재 결과는 부족 ${liveAnalysisElement?.dataset.low ?? 0}개, 적정 ${liveAnalysisElement?.dataset.ok ?? 0}개, 주의 ${liveAnalysisElement?.dataset.caution ?? 0}개, 과다 ${liveAnalysisElement?.dataset.high ?? 0}개예요. 우선 확인 항목과 그래프, 한 줄 요약을 살펴보세요. 진단 결과는 아니에요.`
+      : liveAnalysisState === 'loading'
+        ? language === 'en' ? 'The analysis is still running. Wait for it to finish before interpreting any result.' : language === 'ja' ? '分析中です。完了するまで結果を解釈しないでください。' : '분석이 진행 중이에요. 완료될 때까지 결과를 해석하지 말아 주세요.'
+        : liveAnalysisState === 'error'
+          ? language === 'en' ? 'The analysis could not be completed. Read the visible error and use Try again if it is available.' : language === 'ja' ? '分析を完了できませんでした。表示されたエラーを確認し、再試行ボタンがあれば押してください。' : '분석을 완료하지 못했어요. 화면의 오류 안내를 확인하고 다시 시도 버튼이 있으면 눌러 주세요.'
+          : language === 'en' ? 'There is no completed analysis yet, so there are no nutrient judgments to show. Complete the profile and product steps, then start an analysis.' : language === 'ja' ? '完了した分析がないため、栄養素の判定はまだありません。プロフィールと製品を入力して分析を開始してください。' : '완료된 분석이 아직 없어 영양소 판정은 없어요. 프로필과 제품 정보를 입력한 뒤 분석을 시작해 주세요.'
+    : step.description
+  stepRef.current = { ...step, description: liveAnalysisDescription }
 
   useEffect(() => {
     if (!active || paused || !voiceEnabled) {
@@ -497,7 +534,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       <div className="feature-tour-progress" aria-label={copy?.progress(index + 1, STEPS.length) ?? `${STEPS.length}단계 중 ${index + 1}단계`}><i style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} /></div>
       <small>{String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')} · {step.eyebrow}</small>
       <h2>{step.title}</h2>
-      <p>{step.description}</p>
+      <p>{liveAnalysisDescription}</p>
       <p className="feature-tour-interaction"><span aria-hidden="true">{character === 'dog' ? '🐶' : '🐱'}</span><span>{step.coach ?? (copy?.interaction ?? '안내 중에도 메뉴와 화면 기능을 직접 눌러보실 수 있어요.')}</span></p>
       <div className={`feature-tour-narrator ${speaking ? 'is-speaking' : ''}`}>
         <div className="feature-tour-narrator-avatar" aria-hidden="true">{character === 'dog' ? '🐶' : '🐱'}</div>
