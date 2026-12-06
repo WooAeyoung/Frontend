@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Settings2, Volume2, VolumeX, X } from 'lucide-react'
 import type { Page } from './Home'
-import { speakNarration } from './openSourceTts'
+import { speakNarration, cancelPendingNarration } from './openSourceTts'
 import './feature-tour.css'
 
 const STORAGE_KEY = 'wooaeyoung.feature-tour.v2'
@@ -265,6 +265,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     return () => {
       cancelled = true
       playback?.cancel()
+      cancelPendingNarration()
       setVoiceLoading(false)
       setSpeaking(false)
       if (music.current) music.current.volume = .28

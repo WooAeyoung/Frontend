@@ -1,44 +1,40 @@
-/**
- * Korean feature-tour narration using the public Supertonic ONNX voice model.
- * Model code: https://github.com/supertone-oss-archive/supertonic
- * Model card: https://huggingface.co/open-world-group/Supertonic-3-ONNX
- * The model repository is archived; weights use the OpenRAIL-M license.
- */
-const MODEL_ID = 'open-world-group/Supertonic-3-ONNX'
 const VOICE_IDS = ['M1', 'M2', 'M3', 'M4', 'M5', 'F1', 'F2', 'F3', 'F4', 'F5'] as const
-const VOICE_URL = (voice: string) => `https://huggingface.co/${MODEL_ID}/resolve/main/voices/${voice}.bin`
-
 type SynthesizedAudio = { audio: Float32Array; sampling_rate: number }
-type SpeechPipeline = (text: string, options: { speaker_embeddings: string; num_inference_steps: number; speed: number }) => Promise<SynthesizedAudio>
-
-let pipelinePromise: Promise<SpeechPipeline> | undefined
-
-async function getPipeline() {
-  pipelinePromise ??= import('@huggingface/transformers').then(({ pipeline }) => pipeline('text-to-speech', MODEL_ID, {
-    device: 'wasm',
-    dtype: { text_encoder: 'fp32', latent_denoiser: 'q8', voice_decoder: 'fp32' },
-  })).then(model => model as unknown as SpeechPipeline).catch(error => {
-    pipelinePromise = undefined
-    throw error
-  })
-  return pipelinePromise
-}
-
+let worker: Worker | undefined
+let sequence = 0
+const pending = new Map<number, { resolve: (audio: SynthesizedAudio) => void; reject: (error: Error) => void }>()
 export function getNarratorVoice(index: number) {
   return VOICE_IDS[((index % VOICE_IDS.length) + VOICE_IDS.length) % VOICE_IDS.length]
 }
-
-export async function synthesizeNarration(text: string, language: 'ko' | 'en' | 'ja', voiceIndex: number) {
-  const model = await getPipeline()
-  const voice = getNarratorVoice(voiceIndex)
-  const result = await model(`<${language}>${text}</${language}>`, {
-    speaker_embeddings: VOICE_URL(voice),
-    num_inference_steps: 8,
-    speed: 1.0,
+export function synthesizeNarration(text: string, language: 'ko' | 'en' | 'ja', voiceIndex: number) {
+  if (!worker) {
+    worker = new Worker(new URL('./tourVoice.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = event => {
+      const entry = pending.get(event.data.id)
+      pending.delete(event.data.id)
+      if (event.data.error) entry?.reject(new Error(event.data.error))
+      else entry?.resolve(event.data.result)
+    }
+    worker.onerror = () => {
+      for (const entry of pending.values()) entry.reject(new Error('Voice worker failed'))
+      pending.clear()
+      worker?.terminate()
+      worker = undefined
+    }
+  }
+  const id = ++sequence
+  return new Promise<SynthesizedAudio>((resolve, reject) => {
+    pending.set(id, { resolve, reject })
+    worker!.postMessage({ id, text, language, voiceIndex })
   })
-  return result
 }
-
+export function cancelPendingNarration() {
+  if (!pending.size) return
+  worker?.terminate()
+  worker = undefined
+  for (const entry of pending.values()) entry.reject(new Error('Narration cancelled'))
+  pending.clear()
+}
 export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja', voiceIndex: number, chorus = false) {
   const audioContext = new AudioContext()
   const voices = chorus ? Array.from({ length: VOICE_IDS.length }, (_, index) => index) : [voiceIndex]
