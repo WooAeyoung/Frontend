@@ -387,21 +387,13 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       if (event.key === 'Escape' && !(event.target instanceof Element && event.target.closest('select'))) close()
       pause(event)
     }
-    const onPointerMove = (event: PointerEvent) => {
-      const target = event.target
-      const bounds = guideRef.current?.getBoundingClientRect()
-      const nearby = bounds && event.clientX >= bounds.left - 80 && event.clientX <= bounds.right + 80 && event.clientY >= bounds.top - 80 && event.clientY <= bounds.bottom + 80
-      if (nearby || (target instanceof Element && target.closest('.feature-tour-guide'))) {
-        window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
-      }
-    }
     window.addEventListener('pointerdown', pause, true)
-    window.addEventListener('pointermove', onPointerMove, true)
+
     window.addEventListener('wheel', pause, { capture: true, passive: true })
     window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('pointerdown', pause, true)
-      window.removeEventListener('pointermove', onPointerMove, true)
+
       window.removeEventListener('wheel', pause, true)
       window.removeEventListener('keydown', onKeyDown)
     }
@@ -412,7 +404,6 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     if (currentPage !== step.page) {
       navigateRef.current(step.page)
     }
-    setRect(null)
     if (step.targetId === 'language-menu' || step.targetId === 'main-navigation') window.scrollTo({ top: 0, behavior: 'instant' })
     targetRef.current = null
     targetTrackingReady.current = false
@@ -528,56 +519,6 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     if (targetRef.current) observer.observe(targetRef.current)
     return () => { window.cancelAnimationFrame(frame); window.removeEventListener('resize', update); window.removeEventListener('scroll', update); observer.disconnect(); targetObserverRef.current = null }
   }, [active, step.targetId])
-
-  useEffect(() => {
-    if (!active || paused || !step.scanPage) return
-    let frame = 0
-    let timer = 0
-    let interactionTimer = 0
-    let cancelled = false
-    const stop = () => { cancelled = true; window.cancelAnimationFrame(frame); window.clearTimeout(timer); window.clearTimeout(interactionTimer) }
-    window.addEventListener('wooaeyoung:pause-tour-demos', stop)
-    const animate = (from: number, to: number, duration: number, done?: () => void) => {
-      const started = performance.now()
-      const tick = (now: number) => {
-        if (cancelled) return
-        const progress = Math.min(1, (now - started) / duration)
-        const eased = progress < .5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2
-        window.scrollTo(0, from + (to - from) * eased)
-        if (progress < 1) frame = window.requestAnimationFrame(tick)
-        else done?.()
-      }
-      frame = window.requestAnimationFrame(tick)
-    }
-    window.scrollTo(0, 0)
-    const scanUp = (): void => animate(window.scrollY, 0, 3_800, () => {
-      timer = window.setTimeout(scanDown, 550)
-    })
-    const scanDown = (): void => {
-      const story = document.querySelector<HTMLElement>('.story-root')
-      const bottom = step.page === 'home' && story
-        ? Math.max(0, story.offsetTop + story.offsetHeight - window.innerHeight)
-        : Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-      animate(window.scrollY, bottom, 5_000, () => {
-        timer = window.setTimeout(scanUp, 550)
-      })
-    }
-    timer = window.setTimeout(() => {
-      scanDown()
-    }, 1_100)
-    interactionTimer = window.setTimeout(() => {
-      window.addEventListener('wheel', stop, { once: true, passive: true })
-      window.addEventListener('touchstart', stop, { once: true, passive: true })
-      window.addEventListener('pointerdown', stop, { once: true, passive: true })
-    }, 450)
-    return () => {
-      stop()
-      window.removeEventListener('wooaeyoung:pause-tour-demos', stop)
-      window.removeEventListener('wheel', stop)
-      window.removeEventListener('touchstart', stop)
-      window.removeEventListener('pointerdown', stop)
-    }
-  }, [active, index, paused, step.scanPage])
 
   if (!active) return null
   const last = index === STEPS.length - 1
