@@ -139,7 +139,7 @@ export default function Support({ language = 'ko' }: { language?: 'ko' | 'en' | 
 
       <section className="support-medical-guide"><div><span>{t?.nearby ?? 'NEARBY CARE'}</span><b>{t?.healthConcern ?? '건강 이상이 의심되나요?'}</b><p>{t?.medicalText ?? '식욕 저하, 반복적인 구토, 통증이 있다면 서비스 안내보다 수의사 상담을 먼저 권해요.'}</p></div><button onClick={() => document.querySelector('#nearby-vets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t?.findVet ?? '내 주변 동물병원 찾기'}</button></section>
       <div id="nearby-vets" data-tour-id="nearby-vets" className="support-vets-anchor"><NearestVets language={language} /></div>
-      <div data-tour-id="support-companion-home"><PetCompanion language={language} /></div>
+      <div data-tour-id="support-companion"><PetCompanion language={language} /></div>
     </main>
   </div>
 }

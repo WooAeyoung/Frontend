@@ -53,7 +53,7 @@ for (const viewport of viewports) {
       expect(guideBox!.y + guideBox!.height).toBeLessThanOrEqual(viewport.height - 15)
       await expect(page.locator('.feature-tour-character')).toHaveCount(1)
       await expect(page.locator('.roaming-pet, .web-pet-show')).toHaveCount(0)
-      await expect(page.locator('.pet-companion:visible')).toHaveCount(0)
+      await expect(page.locator('.pet-companion:visible')).toHaveCount(stages[index] === 'support-companion' ? 1 : 0)
 
       await page.screenshot({ path: `artifacts/feature-tour/${viewport.name}-step-${String(expectedStep).padStart(2, '0')}.png` })
       if (index < stages.length - 1) {
