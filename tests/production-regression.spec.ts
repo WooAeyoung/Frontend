@@ -75,9 +75,13 @@ test.describe('first visit feature tour', () => {
 
     const expected = [
       '우애영의 돌봄 흐름을 한눈에',
+      '편한 언어로 바꿔서 이용하기',
       '필요한 기능으로 바로 이동',
       '분석 기준과 서비스 원칙',
-      '급여 내용을 모아 맞춤 분석',
+      '반려동물 정보를 먼저 등록해요',
+      '먹는 사료와 영양제를 더해요',
+      '준비가 되면 분석을 시작해요',
+      '실제로 계산된 결과만 확인해요',
       '분석과 일상 기록을 이어서 관리',
       '외부 리포트를 가져오고 안전하게 정리',
       '모르는 내용을 바로 검색',
@@ -95,7 +99,7 @@ test.describe('first visit feature tour', () => {
       if (expected[index] === '같이 살펴보는 작은 안내 친구') {
         await expect(page.locator('.support-page .pet-companion')).toBeInViewport()
       }
-      if (index === 2 || index === 3) {
+      if (index === 0 || index === 3 || index === 8) {
         await page.waitForTimeout(2_400)
         expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
       }

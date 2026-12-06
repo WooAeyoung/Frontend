@@ -176,6 +176,9 @@ export default function AnalysisPage({ onSaved, onAnalysis, initialProfileId, in
   const allowedIds = new Set(nutrientOptions(standardProfile).map(([id]) => id))
   const incompatibleItems = manualItems.filter(item => item.nutrients.some(n => !allowedIds.has(n.nutrientId) || (['VITAMIN_D', 'VITAMIN_E'].includes(n.nutrientId) && (standardProfile === 'NIAS_V3') !== (n.unit === 'IU'))))
   const analysisReady = incompatibleItems.length === 0 && profileReady && (items.length > 0 || manualItems.length > 0) && items.every(item => item.dailyAmount > 0)
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('wooaeyoung:tour-species', { detail: species }))
+  }, [species])
   const missingRequirements = [
     incompatibleItems.length ? localize(language, '선택한 기준과 맞지 않는 직접 입력 제품을 삭제하고 다시 입력', 'Remove and re-enter manually added products that do not match the selected standard', '選択した基準に合わない手入力製品を削除して再入力') : '',
     !name.trim() ? localize(language, '이름', 'name', '名前') : '',
@@ -369,7 +372,7 @@ export default function AnalysisPage({ onSaved, onAnalysis, initialProfileId, in
           : t('잘된 점: 확인된 영양성분이 기준 범위에 있어요. 정보가 부족한 성분은 라벨 정보를 보완해 주세요.', 'What’s going well: Confirmed nutrients are within range. Add label details for any nutrients with missing information.', '良い点：確認できた栄養成分は基準範囲内です。情報不足の成分はラベル情報を補ってください。') : ''
 
   return (
-    <div className="w page analysis-page">
+    <div className="w page analysis-page" data-tour-state={loading ? 'loading' : error ? 'error' : analysis ? 'complete' : analysisReady ? 'ready' : 'incomplete'} data-low={analysis?.summary.deficient ?? 0} data-ok={analysis?.summary.adequate ?? 0} data-caution={analysis?.summary.caution ?? 0} data-high={analysis?.summary.excess ?? 0}>
       <section className="analysis-hero">
         <span className="analysis-kicker">DAILY NUTRITION CHECK</span>
         <h1>{t('사료 · 영양제 분석', 'Food & supplement analysis', 'フード・サプリ分析')}</h1>
