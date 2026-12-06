@@ -29,6 +29,14 @@ for (const viewport of viewports) {
 
     for (let index = 0; index < stages.length; index += 1) {
       const expectedStep = index + 1
+      if (expectedStep === 2) {
+        const selector = page.locator('.language-selector select')
+        const initial = await selector.inputValue()
+        await expect(selector).not.toHaveValue(initial)
+        await selector.focus()
+        await selector.press('Tab')
+        await expect(page.locator('.feature-tour-next')).toBeVisible()
+      }
       await expect(tour).toHaveAttribute('data-tour-step', String(expectedStep))
       await expect(tour).toHaveAttribute('data-tour-target', stages[index])
       const target = page.locator(`[data-tour-id="${stages[index]}"]`)

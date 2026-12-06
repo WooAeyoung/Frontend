@@ -385,9 +385,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     if (currentPage !== step.page) {
       navigateRef.current(step.page)
     }
-    if (paused) return
     setRect(null)
-    setPosition(null)
     targetRef.current = null
     targetTrackingReady.current = false
     let cancelled = false
@@ -452,7 +450,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     timer = window.setTimeout(locate, 100)
     return () => { cancelled = true; window.clearTimeout(timer); window.cancelAnimationFrame(frame) }
-  }, [active, currentPage, index, paused, step.lockScroll, step.page, step.targetId])
+  }, [active, currentPage, index, step.lockScroll, step.page, step.targetId])
 
   useLayoutEffect(() => {
     if (!active || !rect || !guideRef.current) return
@@ -610,7 +608,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   return createPortal(<div className="feature-tour" role="region" aria-label={copy?.label ?? '기능 둘러보기'} aria-live="polite" data-tour-step={index + 1} data-tour-target={step.targetId}>
     <div className="feature-tour-shade" aria-hidden="true" />
     {rect && <div className="feature-tour-spotlight" style={rect} aria-hidden="true" />}
-    <div ref={guideRef} className={`feature-tour-guide is-${position?.side ?? 'right'}`} style={{ left: position?.left ?? 16, top: position?.top ?? 16, visibility: position ? 'visible' : 'hidden' }}>
+    <div ref={guideRef} className={`feature-tour-guide is-${position?.side ?? 'right'}`} style={{ left: position?.left ?? 16, top: position?.top ?? 16 }}>
       <span className={`feature-tour-character ${speaking ? 'is-speaking' : ''}`} data-tour-id={step.targetId === 'roaming-pet' ? 'roaming-pet' : 'tour-character'} role="img" aria-label={character === 'dog' ? narratorCopy.dog : narratorCopy.cat}>{mascot}</span>
       <section ref={cardRef} className="feature-tour-card">
       <div className="feature-tour-card-head">
