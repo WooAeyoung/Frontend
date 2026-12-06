@@ -16,6 +16,7 @@ type TourStep = {
   description: string
   scanPage?: boolean
   lockScroll?: boolean
+  coach?: string
 }
 
 type TourLanguage = 'ko' | 'en' | 'ja'
@@ -62,19 +63,19 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
 }
 
 const STEPS: TourStep[] = [
-  { page: 'home', selector: '.story-stage', eyebrow: '홈', title: '우애영의 돌봄 흐름을 한눈에', description: '첫 화면을 천천히 내려보면 반려동물 정보 입력부터 영양 분석, 기록 관리까지 전체 이용 흐름을 이야기처럼 살펴볼 수 있어요.', scanPage: true },
-  { page: 'home', selector: '.language-selector', eyebrow: '언어 설정', title: '편한 언어로 바꿔서 이용하기', description: '이 단계에서는 언어 메뉴가 영어와 일본어로 바뀌었다가 원래 언어로 돌아오는 모습을 보여드려요. 직접 선택하시면 자동 시연은 멈춰요.' },
-  { page: 'home', selector: '.site-h nav', eyebrow: '전체 메뉴', title: '필요한 기능으로 바로 이동', description: '홈, 우애영 소개, 영양제 분석, 반려동물 기록, 고객센터를 언제든 바로 열 수 있어요.' },
-  { page: 'about', selector: '.about-page', eyebrow: 'About Us', title: '분석 기준과 서비스 원칙', description: '우애영이 어떤 기준으로 영양 정보를 정리하고, 보호자가 결과를 안전하게 활용하도록 돕는지 확인할 수 있어요.', scanPage: true },
-  { page: 'analysis', selector: '.analysis-page', eyebrow: '영양제 분석', title: '급여 내용을 모아 맞춤 분석', description: '반려동물 정보와 사료·영양제를 입력하면 영양소별 적정·부족·주의·과다 상태와 다음 행동을 한 화면에서 확인할 수 있어요.', scanPage: true },
-  { page: 'records', selector: '.records-page', eyebrow: '반려동물 기록', title: '분석과 일상 기록을 이어서 관리', description: '오늘 상태, 영양 기록, 건강 추이와 다른 반려동물을 순서대로 반복해서 보여드려요.', scanPage: true },
-  { page: 'records', selector: '.records-workspace, .records-empty', eyebrow: '기록 가져오기·관리', title: '외부 리포트를 가져오고 안전하게 정리', description: '영양 기록의 “JSON/PDF 파일 불러오기”로 다른 곳에서 저장한 리포트를 가져올 수 있어요. 더보기와 프로필 관리에서 삭제 메뉴를 찾을 수 있으며, 둘러보기에서는 위치만 보여주고 실제 삭제는 실행하지 않아요.' },
-  { page: 'support', selector: '.support-library-head', eyebrow: '돌봄 가이드 검색', title: '모르는 내용을 바로 검색', description: '“잘 모르겠는 부분부터 차근히 살펴보세요.” 아래의 고객센터 검색창에 궁금한 단어를 입력하면 관련 도움말을 바로 찾을 수 있어요.', lockScroll: true },
-  { page: 'support', selector: '.support-library-main', eyebrow: '고객센터', title: '사용법과 건강 안내를 빠르게 찾기', description: '검색, 도움말 분류, 질문 목록을 한 화면에서 살펴보고 원하는 안내를 선택할 수 있어요.', lockScroll: true },
-  { page: 'support', selector: '.support-page .pet-companion', eyebrow: '돌봄 친구', title: '같이 살펴보는 작은 안내 친구', description: '고객센터 아래쪽에 있는 “같이 볼까요?” 친구예요. 마우스를 바라보고, 잠시 움직임이 없으면 편안하게 쉬다가 다시 이용하면 깨어나요.' },
-  { page: 'support', selector: '#nearby-vets', eyebrow: '동물병원 찾기', title: '필요할 때 가까운 병원 확인', description: '위치 권한을 허용하면 현재 위치를 기준으로 가까운 동물병원을 찾을 수 있어요. 위치는 병원 검색에만 사용돼요.' },
-  { page: 'support', selector: '.jarvis-toggle', eyebrow: 'JARVIS', title: '궁금한 내용을 바로 물어보세요', description: '저장된 분석과 기록을 바탕으로 요약과 성분 설명을 도와드려요. 화면 아래 JARVIS 버튼은 어느 페이지에서든 열 수 있어요.' },
-  { page: 'support', selector: '.roaming-pet, .web-pet-show', eyebrow: '화면 속 반려견', title: '함께 다니는 작은 친구', description: '반려견을 원하는 곳으로 옮기거나 설정 버튼에서 걷기를 멈추고, 숨기고, 다시 불러올 수 있어요.' },
+  { page: 'home', selector: '.story-stage', eyebrow: '홈', title: '우애영의 돌봄 흐름을 한눈에', description: '첫 화면을 천천히 내려보면 반려동물 정보 입력부터 영양 분석, 기록 관리까지 전체 이용 흐름을 이야기처럼 살펴볼 수 있어요.', coach: '화면을 따라 아래로 이동하며 전체 흐름을 살펴볼게요.', scanPage: true },
+  { page: 'home', selector: '.language-selector', eyebrow: '언어 설정', title: '편한 언어로 바꿔서 이용하기', description: '이 단계에서는 언어 메뉴가 영어와 일본어로 바뀌었다가 원래 언어로 돌아오는 모습을 보여드려요. 직접 선택하시면 자동 시연은 멈춰요.', coach: '위쪽 언어 선택 메뉴가 자동으로 바뀌는 걸 확인해 보세요.' },
+  { page: 'home', selector: '.site-h nav', eyebrow: '전체 메뉴', title: '필요한 기능으로 바로 이동', description: '홈, 우애영 소개, 영양제 분석, 반려동물 기록, 고객센터를 언제든 바로 열 수 있어요.', coach: '강조된 메뉴를 직접 눌러도 둘러보기는 해당 기능으로 이어져요.' },
+  { page: 'about', selector: '.about-page', eyebrow: 'About Us', title: '분석 기준과 서비스 원칙', description: '우애영이 어떤 기준으로 영양 정보를 정리하고, 보호자가 결과를 안전하게 활용하도록 돕는지 확인할 수 있어요.', coach: '위에서 아래로 이동하면서 서비스 원칙과 분석 기준을 볼게요.', scanPage: true },
+  { page: 'analysis', selector: '.analysis-page', eyebrow: '영양제 분석', title: '급여 내용을 모아 맞춤 분석', description: '반려동물 정보와 사료·영양제를 입력하면 영양소별 적정·부족·주의·과다 상태와 다음 행동을 한 화면에서 확인할 수 있어요.', coach: '프로필부터 결과까지 화면을 내려가며 살펴볼게요.', scanPage: true },
+  { page: 'records', selector: '.records-page', eyebrow: '반려동물 기록', title: '분석과 일상 기록을 이어서 관리', description: '오늘 상태, 영양 기록, 건강 추이와 다른 반려동물을 순서대로 반복해서 보여드려요.', coach: '오늘 관리부터 건강 변화까지 화면과 기록을 차례로 보여드릴게요.', scanPage: true },
+  { page: 'records', selector: '.records-workspace, .records-empty', eyebrow: '기록 가져오기·관리', title: '외부 리포트를 가져오고 안전하게 정리', description: '영양 기록의 “JSON/PDF 파일 불러오기”로 다른 곳에서 저장한 리포트를 가져올 수 있어요. 더보기와 프로필 관리에서 삭제 메뉴를 찾을 수 있으며, 둘러보기에서는 위치만 보여주고 실제 삭제는 실행하지 않아요.', coach: '가져오기와 삭제 메뉴 위치를 짚어드릴게요. 실제 삭제는 하지 않아요.' },
+  { page: 'support', selector: '.support-library-head', eyebrow: '돌봄 가이드 검색', title: '모르는 내용을 바로 검색', description: '“잘 모르겠는 부분부터 차근히 살펴보세요.” 아래의 고객센터 검색창에 궁금한 단어를 입력하면 관련 도움말을 바로 찾을 수 있어요.', coach: '검색창에 예시 질문을 입력하고 결과를 보여드릴게요.', lockScroll: true },
+  { page: 'support', selector: '.support-library-main', eyebrow: '고객센터', title: '사용법과 건강 안내를 빠르게 찾기', description: '검색, 도움말 분류, 질문 목록을 한 화면에서 살펴보고 원하는 안내를 선택할 수 있어요.', coach: '도움말 분류와 질문을 차례로 열어볼게요.', lockScroll: true },
+  { page: 'support', selector: '.support-page .pet-companion', eyebrow: '돌봄 친구', title: '같이 살펴보는 작은 안내 친구', description: '고객센터 아래쪽에 있는 “같이 볼까요?” 친구예요. 마우스를 바라보고, 잠시 움직임이 없으면 편안하게 쉬다가 다시 이용하면 깨어나요.', coach: '작은 친구가 쉬고 깨어나는 모습을 살펴보세요.' },
+  { page: 'support', selector: '#nearby-vets', eyebrow: '동물병원 찾기', title: '필요할 때 가까운 병원 확인', description: '위치 권한을 허용하면 현재 위치를 기준으로 가까운 동물병원을 찾을 수 있어요. 위치는 병원 검색에만 사용돼요.', coach: '병원 찾기 버튼을 눌러 지도와 주변 병원 목록을 확인해 볼게요.' },
+  { page: 'support', selector: '.jarvis-toggle', eyebrow: 'JARVIS', title: '궁금한 내용을 바로 물어보세요', description: '저장된 분석과 기록을 바탕으로 요약과 성분 설명을 도와드려요. 화면 아래 JARVIS 버튼은 어느 페이지에서든 열 수 있어요.', coach: '자비스를 열어 질문 예시와 답변을 보여드릴게요.' },
+  { page: 'support', selector: '.roaming-pet, .web-pet-show', eyebrow: '화면 속 반려견', title: '함께 다니는 작은 친구', description: '반려견을 원하는 곳으로 옮기거나 설정 버튼에서 걷기를 멈추고, 숨기고, 다시 불러올 수 있어요.', coach: '강아지 설정을 열어 멈춤과 숨기기, 다시 보이기를 보여드릴게요.' },
 ]
 
 const NARRATOR_COPY = {
@@ -497,7 +498,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       <small>{String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')} · {step.eyebrow}</small>
       <h2>{step.title}</h2>
       <p>{step.description}</p>
-      <p className="feature-tour-interaction">{copy?.interaction ?? '안내 중에도 메뉴와 화면 기능을 직접 눌러보실 수 있어요.'}</p>
+      <p className="feature-tour-interaction"><span aria-hidden="true">{character === 'dog' ? '🐶' : '🐱'}</span><span>{step.coach ?? (copy?.interaction ?? '안내 중에도 메뉴와 화면 기능을 직접 눌러보실 수 있어요.')}</span></p>
       <div className={`feature-tour-narrator ${speaking ? 'is-speaking' : ''}`}>
         <div className="feature-tour-narrator-avatar" aria-hidden="true">{character === 'dog' ? '🐶' : '🐱'}</div>
         <div className="feature-tour-narrator-info">
