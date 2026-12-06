@@ -143,6 +143,9 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const [voiceEnabled, setVoiceEnabled] = useState(() => {
     try { return localStorage.getItem(VOICE_ENABLED_KEY) === 'on' } catch { return false }
   })
+  const [arrived, setArrived] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [happy, setHappy] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [voiceLoading, setVoiceLoading] = useState(false)
   const [voiceError, setVoiceError] = useState(false)
@@ -225,7 +228,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   stepRef.current = { ...step, description: liveAnalysisDescription }
 
   useEffect(() => {
-    if (!active || paused || !voiceEnabled) {
+    if (!active || paused || !voiceEnabled || !arrived) {
       setSpeaking(false)
       setVoiceLoading(false)
       setVoiceError(false)
@@ -266,7 +269,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       setSpeaking(false)
       if (music.current) music.current.volume = .28
     }
-  }, [active, character, index, language, paused, voiceEnabled])
+  }, [active, character, index, language, paused, voiceEnabled, arrived])
 
   useEffect(() => {
     const audio = new Audio('/audio/ordinary-miracle.mp3')
@@ -283,6 +286,25 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
   }, [])
 
+  useEffect(() => {
+    setArrived(false)
+    setDetailsOpen(false)
+    if (!active || !position || !rect) return
+    const timer = window.setTimeout(() => setArrived(true), 550)
+    return () => window.clearTimeout(timer)
+  }, [active, index, position?.left, position?.top])
+
+  useEffect(() => {
+    if (!active || !arrived) return
+    const target = targetRef.current
+    if (!target) return
+    const react = () => {
+      setHappy(true)
+      window.setTimeout(() => setHappy(false), 650)
+    }
+    target.addEventListener('change', react)
+    return () => target.removeEventListener('change', react)
+  }, [active, arrived, index])
   useEffect(() => {
     const audio = music.current
     if (!audio) return
@@ -565,7 +587,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     {rect && <div className="feature-tour-spotlight" style={rect} aria-hidden="true" />}
     <div ref={guideRef} className={`feature-tour-guide is-${position?.side ?? 'right'}`} style={{ left: position?.left ?? 16, top: position?.top ?? 16 }}>
       <span className={`feature-tour-character ${speaking ? 'is-speaking' : ''}`} data-tour-id={step.targetId === 'roaming-pet' ? 'roaming-pet' : 'tour-character'} role="img" aria-label={character === 'dog' ? narratorCopy.dog : narratorCopy.cat}>{mascot}</span>
-      <section ref={cardRef} className="feature-tour-card">
+      <section ref={cardRef} className="feature-tour-card" style={{ visibility: arrived ? 'visible' : 'hidden' }}>
       <div className="feature-tour-card-head">
         <span className="feature-tour-step-label"><b>{tourGroup}</b> · {String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}<br />{step.eyebrow}</span>
         <div className="feature-tour-quick-actions">
@@ -575,7 +597,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       </div>
       <div className="feature-tour-progress" aria-label={copy.progress(index + 1, STEPS.length)}><i style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} /></div>
       <h2>{step.title}</h2>
-      <p>{liveAnalysisDescription}</p>
+      <p>{detailsOpen ? liveAnalysisDescription : liveAnalysisDescription.split(/(?<=[。.!?요])\s+/)[0]}</p><button type="button" className="tour-details" onClick={() => setDetailsOpen(value => !value)}>{language === 'en' ? 'Details' : language === 'ja' ? '詳しく見る' : '자세히 보기'}</button>
       {settingsOpen && <div className="feature-tour-narrator">
         <div className="feature-tour-narrator-info">
           <strong>{character === 'dog' ? narratorCopy.dog : narratorCopy.cat}</strong>
