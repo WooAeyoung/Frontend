@@ -587,7 +587,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     {rect && <div className="feature-tour-spotlight" style={rect} aria-hidden="true" />}
     <div ref={guideRef} className={`feature-tour-guide is-${position?.side ?? 'right'}`} style={{ left: position?.left ?? 16, top: position?.top ?? 16 }}>
       <span className={`feature-tour-character ${speaking ? 'is-speaking' : ''}`} data-tour-id={step.targetId === 'roaming-pet' ? 'roaming-pet' : 'tour-character'} role="img" aria-label={character === 'dog' ? narratorCopy.dog : narratorCopy.cat}>{mascot}</span>
-      <section ref={cardRef} className="feature-tour-card" style={{ visibility: arrived ? 'visible' : 'hidden' }}>
+      <section ref={cardRef} className="feature-tour-card">
       <div className="feature-tour-card-head">
         <span className="feature-tour-step-label"><b>{tourGroup}</b> · {String(index + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}<br />{step.eyebrow}</span>
         <div className="feature-tour-quick-actions">
