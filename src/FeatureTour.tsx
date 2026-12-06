@@ -532,6 +532,56 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     return () => { window.cancelAnimationFrame(frame); window.removeEventListener('resize', update); window.removeEventListener('scroll', update); observer.disconnect(); targetObserverRef.current = null }
   }, [active, step.targetId])
 
+  useEffect(() => {
+    if (!active || paused || !step.scanPage || currentPage !== step.page) return
+    let timer = 0
+    let stopped = false
+    let downward = true
+    const stop = () => {
+      stopped = true
+      window.clearTimeout(timer)
+      window.scrollTo({ top: window.scrollY, behavior: 'instant' })
+    }
+    const move = () => {
+      if (stopped) return
+      const section = document.querySelector<HTMLElement>(step.page === 'home' ? '.story-root' : `[data-tour-id="${step.targetId}"]`)
+      if (!section) return
+      const bounds = section.getBoundingClientRect()
+      const top = Math.max(0, window.scrollY + bounds.top - 80)
+      const bottom = Math.max(top, Math.min(document.documentElement.scrollHeight - window.innerHeight, window.scrollY + bounds.bottom - window.innerHeight))
+      window.scrollTo({ top: downward ? bottom : top, behavior: 'smooth' })
+      downward = !downward
+      timer = window.setTimeout(move, 5000)
+    }
+    timer = window.setTimeout(move, 1200)
+    window.addEventListener('wooaeyoung:pause-tour-demos', stop)
+    window.addEventListener('touchstart', stop, { passive: true, once: true })
+    window.addEventListener('input', stop, { once: true })
+    return () => {
+      stop()
+      window.removeEventListener('wooaeyoung:pause-tour-demos', stop)
+      window.removeEventListener('touchstart', stop)
+      window.removeEventListener('input', stop)
+    }
+  }, [active, paused, index, currentPage, step.page, step.scanPage, step.targetId])
+
+  useEffect(() => {
+    if (!active || paused || currentPage !== step.page) return
+    const events: Record<string, string> = {
+      'records-page': 'wooaeyoung:demo-records',
+      'records-workspace': 'wooaeyoung:demo-records',
+      'support-search': 'wooaeyoung:demo-support-search',
+      'jarvis-toggle': 'wooaeyoung:demo-jarvis',
+      'roaming-pet': 'wooaeyoung:demo-pet',
+    }
+    const event = events[step.targetId]
+    if (!event) return
+    const timer = window.setTimeout(() => window.dispatchEvent(new Event(event)), 700)
+    return () => {
+      window.clearTimeout(timer)
+      window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
+    }
+  }, [active, paused, index, currentPage, step.page, step.targetId])
   if (!active) return null
   const last = index === STEPS.length - 1
   const mascot = character === 'dog' ? <img src="/pets/dog-transparent.png" alt="" /> : '🐱'
