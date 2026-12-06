@@ -95,24 +95,24 @@ const STEPS: TourStep[] = [
 const NARRATOR_COPY = {
   ko: {
     dog: '강아지 안내 친구', cat: '고양이 안내 친구', choose: '말하는 친구',
-    voice: (index: number) => `목소리 ${index} / 10`, chorus: '13명의 목소리',
+    voice: (_index: number) => `목소리 1`, chorus: '안내 목소리',
     greeting: (_character: NarratorCharacter) => '안녕하세요, 저는 시연을 할 000입니다.',
     turnOn: '안내 음성 켜기', turnOff: '안내 음성 끄기',
   },
   en: {
     dog: 'Dog guide', cat: 'Cat guide', choose: 'Speaking character',
-    voice: (index: number) => `Voice ${index} of 10`, chorus: '13 voices',
+    voice: (_index: number) => `Voice 1`, chorus: 'Guide voice',
     greeting: (_character: NarratorCharacter) => 'Hello, I’m 000, and I’ll be giving the demo.',
     turnOn: 'Turn narration on', turnOff: 'Turn narration off',
   },
   ja: {
     dog: '犬のガイド', cat: '猫のガイド', choose: '案内キャラクター',
-    voice: (index: number) => `声 ${index} / 10`, chorus: '13人の声',
+    voice: (_index: number) => `声 1`, chorus: '案内の声',
     greeting: (_character: NarratorCharacter) => 'こんにちは、デモを担当する000です。',
     turnOn: '音声案内をオン', turnOff: '音声案内をオフ',
   },
 } satisfies Record<TourLanguage, {
-  dog: string; cat: string; choose: string; voice: (index: number) => string; chorus: string
+  dog: string; cat: string; choose: string; voice: (_index: number) => string; chorus: string
   greeting: (character: NarratorCharacter) => string; turnOn: string; turnOff: string
 }>
 
@@ -244,7 +244,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     let cancelled = false
     let playback: { cancel: () => void; finished: Promise<void> } | undefined
     const languageAtStart = languageRef.current
-    const voiceIndex = index === 0 ? 0 : index - 1
+    const voiceIndex = 0
     const narration = `${index === 0 ? `${NARRATOR_COPY[languageAtStart].greeting(character)} ` : ''}${stepRef.current.title}. ${stepRef.current.description}`
     const finish = () => {
       if (cancelled) return
@@ -256,7 +256,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     setVoiceLoading(true)
     setVoiceError(false)
     if (music.current) music.current.volume = .07
-    void speakNarration(narration, languageAtStart, voiceIndex, index === 0).then(result => {
+    void speakNarration(narration, languageAtStart, voiceIndex, false).then(result => {
       if (cancelled) { result.cancel(); return }
       playback = result
       setVoiceLoading(false)

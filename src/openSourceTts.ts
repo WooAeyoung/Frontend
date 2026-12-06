@@ -35,42 +35,22 @@ export function cancelPendingNarration() {
   for (const entry of pending.values()) entry.reject(new Error('Narration cancelled'))
   pending.clear()
 }
-export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja', voiceIndex: number, chorus = false) {
-  const audioContext = new AudioContext()
-  const voices = chorus ? Array.from({ length: VOICE_IDS.length }, (_, index) => index) : [voiceIndex]
-  try {
-    const clips = await Promise.all(voices.map(index => synthesizeNarration(text, language, index)))
-    const duration = Math.max(...clips.map(clip => clip.audio.length / clip.sampling_rate))
-    const buffer = audioContext.createBuffer(1, Math.ceil(duration * audioContext.sampleRate), audioContext.sampleRate)
-    const mixed = buffer.getChannelData(0)
-    const layers = chorus ? Array.from({ length: 13 }, (_, index) => index) : [0]
-    layers.forEach(clipIndex => {
-      const clip = clips[clipIndex % clips.length]
-      const offset = chorus ? Math.round((clipIndex % 4) * .012 * audioContext.sampleRate) : 0
-      const playbackRate = chorus ? .97 + (clipIndex % 7) * .01 : 1
-      const gain = chorus ? (clipIndex < VOICE_IDS.length ? .16 : .1) : 1
-      const stride = clip.sampling_rate / audioContext.sampleRate * playbackRate
-      for (let frame = 0; frame + offset < mixed.length && Math.floor(frame * stride) < clip.audio.length; frame += 1) {
-        mixed[frame + offset] += clip.audio[Math.floor(frame * stride)] * gain
-      }
-    })
-    const source = audioContext.createBufferSource()
-    const gain = audioContext.createGain()
-    gain.gain.value = chorus ? .9 : .8
-    source.buffer = buffer
-    source.connect(gain)
-    gain.connect(audioContext.destination)
-    const finished = new Promise<void>(resolve => {
-      source.onended = () => {
-        resolve()
-        void audioContext.close()
-      }
-    })
-    await audioContext.resume()
-    source.start()
-    return { finished, cancel: () => { try { source.stop() } catch { /* already stopped */ } void audioContext.close() } }
-  } catch (error) {
-    await audioContext.close()
-    throw error
+const selectedVoices = new Map<string, SpeechSynthesisVoice>()
+export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja', _voiceIndex = 0, _chorus = false) {
+  if (!('speechSynthesis' in window)) throw new Error('Speech playback is unavailable')
+  window.speechSynthesis.cancel()
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.lang = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' }[language]
+  const voice = selectedVoices.get(language) ?? window.speechSynthesis.getVoices().find(item => item.lang.toLowerCase().startsWith(language))
+  if (voice) {
+    selectedVoices.set(language, voice)
+    utterance.voice = voice
   }
+  utterance.rate = 1
+  let resolveFinished: () => void = () => undefined
+  const finished = new Promise<void>(resolve => { resolveFinished = resolve })
+  utterance.onend = resolveFinished
+  utterance.onerror = resolveFinished
+  window.speechSynthesis.speak(utterance)
+  return { finished, cancel: () => { window.speechSynthesis.cancel(); resolveFinished() } }
 }
