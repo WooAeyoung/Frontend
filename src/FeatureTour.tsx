@@ -513,18 +513,20 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
 
   useEffect(() => {
     if (!active) return
+    let frame = 0
     const update = () => {
-      if (!targetTrackingReady.current) return
-      const element = targetRef.current
-      if (!element) return
-      measureTarget(element)
+      if (!targetTrackingReady.current || frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        if (targetRef.current) measureTarget(targetRef.current)
+      })
     }
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, { passive: true })
     const observer = new ResizeObserver(update)
     targetObserverRef.current = observer
     if (targetRef.current) observer.observe(targetRef.current)
-    return () => { window.removeEventListener('resize', update); window.removeEventListener('scroll', update); observer.disconnect(); targetObserverRef.current = null }
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener('resize', update); window.removeEventListener('scroll', update); observer.disconnect(); targetObserverRef.current = null }
   }, [active, step.targetId])
 
   useEffect(() => {
