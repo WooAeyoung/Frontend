@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Move, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Move, Volume2, VolumeX, X } from 'lucide-react'
 import type { Page } from './Home'
 import './feature-tour.css'
 
 const STORAGE_KEY = 'wooaeyoung.feature-tour.v1'
+const CHARACTER_KEY = 'wooaeyoung.feature-tour.character'
+const VOICE_ENABLED_KEY = 'wooaeyoung.feature-tour.voice'
 
 type TourStep = {
   page: Page
@@ -16,6 +18,7 @@ type TourStep = {
 }
 
 type TourLanguage = 'ko' | 'en' | 'ja'
+type NarratorCharacter = 'dog' | 'cat'
 type TourCopy = { steps: Omit<TourStep, 'page' | 'selector' | 'scanPage' | 'lockScroll'>[]; label: string; move: string; moveAria: string; close: string; interaction: string; skip: string; finish: string; previous: string; next: string; previousAria: string; progress: (current: number, total: number) => string }
 
 const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
@@ -73,6 +76,38 @@ const STEPS: TourStep[] = [
   { page: 'support', selector: '.roaming-pet, .web-pet-show', eyebrow: '화면 속 반려견', title: '함께 다니는 작은 친구', description: '반려견을 원하는 곳으로 옮기거나 설정 버튼에서 걷기를 멈추고, 숨기고, 다시 불러올 수 있어요.' },
 ]
 
+const VOICE_VARIANTS = [
+  { pitch: 0.82, rate: 0.98 }, { pitch: 1.12, rate: 1.03 }, { pitch: 0.94, rate: 0.96 },
+  { pitch: 1.2, rate: 1.02 }, { pitch: 0.76, rate: 1.05 }, { pitch: 1.04, rate: 0.94 },
+  { pitch: 0.88, rate: 1.04 }, { pitch: 1.16, rate: 0.97 }, { pitch: 0.98, rate: 1.06 },
+  { pitch: 0.8, rate: 0.95 }, { pitch: 1.08, rate: 1.01 }, { pitch: 0.91, rate: 1.07 },
+  { pitch: 1.14, rate: 0.99 },
+]
+
+const NARRATOR_COPY = {
+  ko: {
+    dog: '강아지 안내 친구', cat: '고양이 안내 친구', choose: '말하는 친구',
+    voice: (index: number) => `목소리 ${index} / 13`, chorus: '13명의 목소리',
+    greeting: (_character: NarratorCharacter) => '안녕하세요, 저는 시연을 할 000입니다.',
+    turnOn: '안내 음성 켜기', turnOff: '안내 음성 끄기',
+  },
+  en: {
+    dog: 'Dog guide', cat: 'Cat guide', choose: 'Speaking character',
+    voice: (index: number) => `Voice ${index} of 13`, chorus: '13 voices',
+    greeting: (_character: NarratorCharacter) => 'Hello, I’m 000, and I’ll be giving the demo.',
+    turnOn: 'Turn narration on', turnOff: 'Turn narration off',
+  },
+  ja: {
+    dog: '犬のガイド', cat: '猫のガイド', choose: '案内キャラクター',
+    voice: (index: number) => `声 ${index} / 13`, chorus: '13人の声',
+    greeting: (_character: NarratorCharacter) => 'こんにちは、デモを担当する000です。',
+    turnOn: '音声案内をオン', turnOff: '音声案内をオフ',
+  },
+} satisfies Record<TourLanguage, {
+  dog: string; cat: string; choose: string; voice: (index: number) => string; chorus: string
+  greeting: (character: NarratorCharacter) => string; turnOn: string; turnOff: string
+}>
+
 type Rect = { top: number; left: number; width: number; height: number }
 
 const FIRST_STEP_BY_PAGE: Record<Page, number> = { home: 0, about: 3, analysis: 4, records: 5, support: 7 }
@@ -82,6 +117,13 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const [index, setIndex] = useState(0)
   const [pausedStep, setPausedStep] = useState<number | null>(null)
   const paused = pausedStep === index
+  const [character, setCharacter] = useState<NarratorCharacter>(() => {
+    try { return localStorage.getItem(CHARACTER_KEY) === 'cat' ? 'cat' : 'dog' } catch { return 'dog' }
+  })
+  const [voiceEnabled, setVoiceEnabled] = useState(() => {
+    try { return localStorage.getItem(VOICE_ENABLED_KEY) !== 'off' } catch { return true }
+  })
+  const [speaking, setSpeaking] = useState(false)
   const [rect, setRect] = useState<Rect | null>(null)
   const cardRef = useRef<HTMLElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
@@ -134,6 +176,64 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const music = useRef<HTMLAudioElement | null>(null)
   const step = language === 'ko' ? STEPS[index] : { ...STEPS[index], ...TOUR_COPY[language].steps[index] }
   const copy = language === 'ko' ? null : TOUR_COPY[language]
+  const stepRef = useRef(step)
+  stepRef.current = step
+  const narratorCopy = NARRATOR_COPY[language]
+
+  useEffect(() => {
+    const synthesis = window.speechSynthesis
+    if (!active || paused || !voiceEnabled || !synthesis) {
+      synthesis?.cancel()
+      setSpeaking(false)
+      return
+    }
+
+    let cancelled = false
+    let started = false
+    let fallbackTimer = 0
+    const languageAtStart = languageRef.current
+    const locale = languageAtStart === 'ja' ? 'ja-JP' : languageAtStart === 'en' ? 'en-US' : 'ko-KR'
+    const variant = VOICE_VARIANTS[index % VOICE_VARIANTS.length]
+    const speak = () => {
+      if (cancelled || started) return
+      started = true
+      const voices = synthesis.getVoices()
+      const matchingVoices = voices.filter(voice => voice.lang.toLowerCase().startsWith(languageAtStart))
+      const utterance = new SpeechSynthesisUtterance(`${index === 0 ? `${NARRATOR_COPY[languageAtStart].greeting(character)} ` : ''}${stepRef.current.title}. ${stepRef.current.description}`)
+      utterance.lang = locale
+      utterance.pitch = variant.pitch
+      utterance.rate = variant.rate
+      if (matchingVoices.length) utterance.voice = matchingVoices[index % matchingVoices.length]
+      const finish = () => {
+        setSpeaking(false)
+        if (music.current) music.current.volume = .28
+      }
+      utterance.onstart = () => {
+        setSpeaking(true)
+        if (music.current) music.current.volume = .07
+      }
+      utterance.onend = finish
+      utterance.onerror = finish
+      synthesis.cancel()
+      synthesis.speak(utterance)
+    }
+
+    synthesis.cancel()
+    setSpeaking(false)
+    if (synthesis.getVoices().length) speak()
+    else {
+      synthesis.addEventListener('voiceschanged', speak)
+      fallbackTimer = window.setTimeout(speak, 600)
+    }
+    return () => {
+      cancelled = true
+      window.clearTimeout(fallbackTimer)
+      synthesis.removeEventListener('voiceschanged', speak)
+      synthesis.cancel()
+      setSpeaking(false)
+      if (music.current) music.current.volume = .28
+    }
+  }, [active, character, index, paused, voiceEnabled])
 
   useEffect(() => {
     const audio = new Audio('/audio/first-snow-moment.mp3')
@@ -198,6 +298,8 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
 
   const close = useCallback(() => {
     clearLanguageDemo()
+    window.speechSynthesis?.cancel()
+    setSpeaking(false)
     window.dispatchEvent(new CustomEvent('wooaeyoung:cancel-tour-demos'))
     if (music.current) {
       music.current.pause()
@@ -412,6 +514,21 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       <h2>{step.title}</h2>
       <p>{step.description}</p>
       <p className="feature-tour-interaction">{copy?.interaction ?? '안내 중에도 메뉴와 화면 기능을 직접 눌러보실 수 있어요.'}</p>
+      <div className={`feature-tour-narrator ${speaking ? 'is-speaking' : ''}`}>
+        <div className="feature-tour-narrator-avatar" aria-hidden="true">{character === 'dog' ? '🐶' : '🐱'}</div>
+        <div className="feature-tour-narrator-info">
+          <strong>{character === 'dog' ? narratorCopy.dog : narratorCopy.cat}</strong>
+          <small>{index === 0 ? narratorCopy.chorus : narratorCopy.voice(index + 1)}</small>
+          <div className={`feature-tour-chorus ${index === 0 ? 'is-chorus' : ''}`} aria-label={narratorCopy.chorus}>
+            {Array.from({ length: 13 }, (_, voiceIndex) => <i key={voiceIndex} className={index === 0 || voiceIndex === index ? 'is-active' : ''} />)}
+          </div>
+        </div>
+        <div className="feature-tour-narrator-controls" aria-label={narratorCopy.choose}>
+          <button type="button" className={character === 'dog' ? 'is-selected' : ''} aria-label={narratorCopy.dog} aria-pressed={character === 'dog'} onClick={() => { setCharacter('dog'); localStorage.setItem(CHARACTER_KEY, 'dog') }}>🐶</button>
+          <button type="button" className={character === 'cat' ? 'is-selected' : ''} aria-label={narratorCopy.cat} aria-pressed={character === 'cat'} onClick={() => { setCharacter('cat'); localStorage.setItem(CHARACTER_KEY, 'cat') }}>🐱</button>
+          <button type="button" aria-label={voiceEnabled ? narratorCopy.turnOff : narratorCopy.turnOn} aria-pressed={voiceEnabled} onClick={() => setVoiceEnabled(enabled => { const next = !enabled; localStorage.setItem(VOICE_ENABLED_KEY, next ? 'on' : 'off'); return next })}>{voiceEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
+        </div>
+      </div>
       <div className="feature-tour-actions">
         <button type="button" className="feature-tour-skip" onClick={close}>{last ? copy?.finish ?? '안내 닫기' : copy?.skip ?? '건너뛰기'}</button>
         <div>
