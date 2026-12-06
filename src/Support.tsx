@@ -115,10 +115,10 @@ export default function Support({ language = 'ko' }: { language?: 'ko' | 'en' | 
     <main className="w support-library-main">
       <section className="support-library-head">
         <div><span>WOOAEYOUNG · HELP LIBRARY</span><h1>{t?.hero ?? '돌봄 가이드'}</h1><p>{t?.intro ?? '잘 모르겠는 부분부터 차근히 살펴보세요.'}</p></div>
-        <label className="support-library-search"><span className="sr-only">{t?.searchLabel ?? '고객센터 검색'}</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t?.placeholder ?? '궁금한 내용을 검색하세요'} /><b>{t?.search ?? '검색'}</b></label>
+        <label data-tour-id="support-search" className="support-library-search"><span className="sr-only">{t?.searchLabel ?? '고객센터 검색'}</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t?.placeholder ?? '궁금한 내용을 검색하세요'} /><b>{t?.search ?? '검색'}</b></label>
       </section>
 
-      <div className="support-library-layout">
+      <div data-tour-id="support-guides" className="support-library-layout">
         <aside className="support-library-categories" aria-label={t?.helpCategories ?? '도움말 분류'}>
           {CATEGORIES.map(item => <button className={category === item && !query ? 'active' : ''} key={item} onClick={() => { setCategory(item); setQuery('') }}><span>{displayCategory(item)}</span><b>{String(GUIDES.filter(guide => guide.category === item).length).padStart(2, '0')}</b></button>)}
           <div className="support-library-beta"><small>{t?.quick ?? 'QUICK GUIDE'}</small><b>{t?.noTopic ?? '찾는 내용이 없나요?'}</b><p>{t?.quickText ?? '현재 안내는 서비스 이용 방법을 중심으로 제공해요.'}</p></div>
@@ -138,8 +138,8 @@ export default function Support({ language = 'ko' }: { language?: 'ko' | 'en' | 
       </div>
 
       <section className="support-medical-guide"><div><span>{t?.nearby ?? 'NEARBY CARE'}</span><b>{t?.healthConcern ?? '건강 이상이 의심되나요?'}</b><p>{t?.medicalText ?? '식욕 저하, 반복적인 구토, 통증이 있다면 서비스 안내보다 수의사 상담을 먼저 권해요.'}</p></div><button onClick={() => document.querySelector('#nearby-vets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t?.findVet ?? '내 주변 동물병원 찾기'}</button></section>
-      <div id="nearby-vets" className="support-vets-anchor"><NearestVets language={language} /></div>
-      <PetCompanion language={language} />
+      <div id="nearby-vets" data-tour-id="nearby-vets" className="support-vets-anchor"><NearestVets language={language} /></div>
+      <div data-tour-id="support-companion"><PetCompanion language={language} /></div>
     </main>
   </div>
 }

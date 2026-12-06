@@ -300,6 +300,6 @@ export default function JarvisAssistant({ onNavigate, analysis, records, languag
       <form className="jarvis-form" onSubmit={event => { event.preventDefault(); void submit() }}><button type="button" onClick={listen} aria-label={listening ? t.stopListening : t.listen} aria-pressed={listening} className={listening ? 'listening' : ''}><Mic size={19} /></button><input value={input} maxLength={500} onChange={event => setInput(event.target.value)} placeholder={loading ? t.loading : t.placeholder} aria-label={t.placeholder} disabled={loading} /><button type="submit" aria-label={t.send} disabled={!input.trim() || loading}>{loading ? '…' : <Send size={18} />}</button></form>
       <small className="jarvis-note">{t.note}</small>
     </section>}
-    <button type="button" className="jarvis-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}><Sparkles size={19} /><span>JARVIS</span></button>
+    <button type="button" data-tour-id="jarvis-toggle" className="jarvis-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}><Sparkles size={19} /><span>JARVIS</span></button>
   </aside>
 }

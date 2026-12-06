@@ -47,7 +47,7 @@ export default function AboutPage({ go, language = 'ko' }: AboutPageProps) {
   const featureCopy = t?.features
   const stepCopy = t?.steps
 
-  return <div className="about-page">
+  return <div className="about-page" data-tour-id="about-content">
     <section className="about-hero">
       <div className="w about-hero-grid">
         <div className="about-copy">
