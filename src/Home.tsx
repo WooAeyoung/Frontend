@@ -107,7 +107,7 @@ export default function Home({ go, beginAnalysis, language = 'ko' }: { go: (page
   }, [])
 
   return <main ref={root} className="story-root" data-step="01">
-      <section className="story-stage" aria-label={t('우애영 맞춤 영양 관리 이야기', 'Wooaeyoung personalized nutrition journey', 'ウエヨンの個別栄養ケアストーリー')}>
+      <section className="story-stage" data-tour-id="home-story" aria-label={t('우애영 맞춤 영양 관리 이야기', 'Wooaeyoung personalized nutrition journey', 'ウエヨンの個別栄養ケアストーリー')}>
       <div className="story-noise"/><div className="stage-word" aria-hidden="true">BETTER<br/>TOGETHER</div>
       <div className="story-progress" aria-hidden="true"><i/></div>
       <div className="story-rail" aria-label={t('현재 스토리 단계', 'Story sections', 'ストーリーの項目')}><span data-no="01">{t('만남', 'Meet', '出会い')}</span><span data-no="02">{t('분석', 'Analyze', '分析')}</span><span data-no="03">{t('기록', 'Journal', '記録')}</span></div>
