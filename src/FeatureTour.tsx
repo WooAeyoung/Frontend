@@ -34,7 +34,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
       { eyebrow: 'About Us', title: 'Learn about our standards and principles', description: 'See how Wooaeyoung organizes nutrition information and helps you understand results with care.' },
       { eyebrow: 'Nutrition analysis · Profile', title: 'Start with your pet’s profile', description: 'Choose dog or cat, enter age and weight, then save the profile. The guide character can follow the selected species.' },
       { eyebrow: 'Nutrition analysis · Products', title: 'Add food and supplements', description: 'Enter a product and its label values, or use the label scan draft and confirm the extracted values before saving.' },
-      { eyebrow: 'Nutrition analysis · Run', title: 'Start the analysis when you are ready', description: 'The button becomes available after required information is complete. The guide points it out but does not submit your real information.' },
+      { eyebrow: 'Nutrition analysis · Run', title: 'Start the analysis when you are ready', description: 'The button becomes available after required information is complete. Auto play runs the analysis once when required information is complete, then shows the results.' },
       { eyebrow: 'Nutrition analysis · Results', title: 'Read only results that were actually calculated', description: 'If an analysis exists, review its status counts, priority nutrients, charts, and one-line summary. If it has not run, no nutrient result is shown yet.' },
       { eyebrow: 'Nutrition analysis', title: 'Review the full daily nutrition picture', description: 'Add your pet’s profile and food or supplements to compare nutrient levels, review charts, and see a concise next step.' },
       { eyebrow: 'Pet records', title: 'Keep analysis and daily care together', description: 'Review today’s wellbeing, nutrition records, health trends, and records for each pet.' },
@@ -56,7 +56,7 @@ const TOUR_COPY: Record<Exclude<TourLanguage, 'ko'>, TourCopy> = {
       { eyebrow: 'About Us', title: '分析基準とサービスの方針', description: 'ウエヨンが栄養情報をどのような基準で整理し、結果を理解するお手伝いをしているかをご紹介します。' },
       { eyebrow: '栄養分析 · プロフィール', title: 'まずペットのプロフィールを登録', description: '犬・猫を選び、年齢と体重を入力して保存します。案内キャラクターは選んだ種類に合わせられます。' },
       { eyebrow: '栄養分析 · 製品', title: 'フードやサプリを追加', description: '製品とラベルの値を入力するか、ラベル読み取りの下書きを確認して保存します。' },
-      { eyebrow: '栄養分析 · 分析', title: '準備ができたら分析を開始', description: '必要項目を入力するとボタンが有効になります。案内中に実際の情報を送信することはありません。' },
+      { eyebrow: '栄養分析 · 分析', title: '準備ができたら分析を開始', description: '必要項目を入力するとボタンが有効になります。自動進行では必要項目がそろうと一度分析し、完了後に結果を表示します。' },
       { eyebrow: '栄養分析 · 結果', title: '実際に計算された結果を確認', description: '分析済みなら判定数、優先項目、グラフ、要約を確認できます。まだ分析していない場合、判定結果は表示されません。' },
       { eyebrow: '栄養分析', title: '一日の栄養をまとめて確認', description: 'ペットのプロフィールとフード・サプリを入力し、栄養状態やグラフ、次の確認事項を一画面で見られます。' },
       { eyebrow: 'ペットの記録', title: '分析と毎日のケアをまとめて管理', description: '今日の体調、栄養記録、健康の推移、ほかのペットの記録を確認できます。' },
@@ -79,7 +79,7 @@ const STEPS: TourStep[] = [
   { page: 'about', targetId: 'about-content', selector: '.about-page', eyebrow: 'About Us', title: '분석 기준과 서비스 원칙', description: '우애영이 어떤 기준으로 영양 정보를 정리하고, 보호자가 결과를 안전하게 활용하도록 돕는지 확인할 수 있어요.', coach: '위에서 아래로 이동하면서 서비스 원칙과 분석 기준을 볼게요.', scanPage: true },
   { page: 'analysis', targetId: 'pet-profile', selector: '.analysis-page .profile-panel', eyebrow: '영양 분석 · 프로필', title: '반려동물 정보를 먼저 등록해요', description: '강아지·고양이와 나이, 체중을 입력하고 프로필을 저장해요. 안내 캐릭터도 선택한 종에 맞출 수 있어요.', coach: '프로필의 종 선택과 저장 위치를 확인해 보세요.' },
   { page: 'analysis', targetId: 'product-entry', selector: '.analysis-page .manual-panel', eyebrow: '영양 분석 · 제품 입력', title: '먹는 사료와 영양제를 더해요', description: '제품과 라벨의 영양값을 직접 입력하거나 사진에서 초안을 추출할 수 있어요. 추출된 값은 확인한 뒤 저장해요.', coach: '제품명, 하루 급여량, 라벨 값과 사진 초안 입력 위치를 살펴볼게요.' },
-  { page: 'analysis', targetId: 'analysis-run', selector: '.analysis-page .analysis-action button', eyebrow: '영양 분석 · 분석 시작', title: '준비가 되면 분석을 시작해요', description: '필수 정보가 갖춰지면 분석 버튼이 활성화돼요. 둘러보기에서는 버튼 위치만 안내하고 실제 분석은 실행하지 않아요.', coach: '필수 정보와 실행 버튼의 상태를 확인해 보세요.' },
+  { page: 'analysis', targetId: 'analysis-run', selector: '.analysis-page .analysis-action button', eyebrow: '영양 분석 · 분석 시작', title: '준비가 되면 분석을 시작해요', description: '필수 정보가 갖춰지면 분석 버튼이 활성화돼요. 자동 진행을 켜면 실제 분석을 한 번 실행하고 완료 후 결과를 보여드려요.', coach: '필수 정보와 실행 버튼의 상태를 확인해 보세요.' },
   { page: 'analysis', targetId: 'analysis-result', selector: '.analysis-page .result-panel, .analysis-page .result-placeholder', eyebrow: '영양 분석 · 결과', title: '실제로 계산된 결과만 확인해요', description: '분석을 마쳤다면 판정 수, 먼저 볼 성분, 그래프와 한 줄 요약을 확인할 수 있어요. 아직 분석 전이라면 결과가 없다고 안내해요.', coach: '분석 상태에 맞는 결과 안내를 보여드릴게요.' },
   { page: 'analysis', targetId: 'analysis-page', selector: '.analysis-page', eyebrow: '영양제 분석', title: '급여 내용을 모아 맞춤 분석', description: '반려동물 정보와 사료·영양제를 입력하면 영양소별 적정·부족·주의·과다 상태와 다음 행동을 한 화면에서 확인할 수 있어요.', coach: '프로필부터 결과까지 화면을 내려가며 살펴볼게요.', scanPage: true },
   { page: 'records', targetId: 'records-page', selector: '.records-page', eyebrow: '반려동물 기록', title: '분석과 일상 기록을 이어서 관리', description: '오늘 상태, 영양 기록, 건강 추이와 다른 반려동물을 순서대로 반복해서 보여드려요.', coach: '오늘 관리부터 건강 변화까지 화면과 기록을 차례로 보여드릴게요.', scanPage: true },
@@ -125,6 +125,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   navigateRef.current = onNavigate
   const [active, setActive] = useState(false)
   const [autoAdvance, setAutoAdvance] = useState(false)
+  const autoAnalysisStarted = useRef(false)
   const [index, setIndex] = useState(0)
   const [pausedStep, setPausedStep] = useState<number | null>(null)
   const paused = pausedStep === index
@@ -609,7 +610,35 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
   }, [active, paused, index, currentPage, step.page, step.targetId])
   useEffect(() => {
+    if (!active || step.targetId !== 'analysis-run') autoAnalysisStarted.current = false
+  }, [active, step.targetId])
+
+  useEffect(() => {
     if (!active || !autoAdvance) return
+    if (step.targetId === 'analysis-run') {
+      let cancelled = false
+      const check = () => {
+        if (cancelled || currentPage !== 'analysis') return
+        const page = document.querySelector<HTMLElement>('[data-tour-id="analysis-page"]')
+        const button = page?.querySelector<HTMLButtonElement>('[data-tour-id="analysis-run"]')
+        if (!page || !button) return
+        const state = page.dataset.tourState
+        if (autoAnalysisStarted.current && state === 'complete') {
+          cancelled = true
+          setIndex(current => Math.min(current + 1, STEPS.length - 1))
+        } else if (autoAnalysisStarted.current && state === 'error') {
+          setAutoAdvance(false)
+        } else if (!autoAnalysisStarted.current && !button.disabled && state !== 'loading') {
+          autoAnalysisStarted.current = true
+          button.click()
+        }
+      }
+      const observer = new MutationObserver(check)
+      const page = document.querySelector('[data-tour-id="analysis-page"]')
+      if (page) observer.observe(page, { attributes: true, subtree: true, attributeFilter: ['data-tour-state', 'disabled'] })
+      const timer = window.setTimeout(check, 800)
+      return () => { cancelled = true; observer.disconnect(); window.clearTimeout(timer) }
+    }
     const timer = window.setTimeout(() => {
       if (index === STEPS.length - 1) {
         close()
@@ -621,7 +650,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       setIndex(current => Math.min(current + 1, STEPS.length - 1))
     }, 10000)
     return () => window.clearTimeout(timer)
-  }, [active, autoAdvance, index, close, startLanguageDemo, clearLanguageDemo])
+  }, [active, autoAdvance, index, close, startLanguageDemo, clearLanguageDemo, currentPage, step.targetId])
 
   if (!active) return null
   const last = index === STEPS.length - 1
