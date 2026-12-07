@@ -679,8 +679,10 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     let frame = 0
     let timer = 0
     let stopped = false
-    const panel = document.querySelector<HTMLElement>('.analysis-page .result-panel')
+    const panel = document.querySelector<HTMLElement>('.analysis-page #step-3')
     if (!panel) return
+    const expanded = Array.from(panel.querySelectorAll<HTMLDetailsElement>('details')).filter(item => !item.open)
+    expanded.forEach(item => { item.open = true })
     panel.scrollTop = 0
     const stop = () => { stopped = true; window.clearTimeout(timer); window.cancelAnimationFrame(frame) }
     timer = window.setTimeout(() => {
@@ -695,7 +697,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       frame = window.requestAnimationFrame(tick)
     }, 1500)
     window.addEventListener('wooaeyoung:pause-tour-demos', stop)
-    return () => { stop(); window.removeEventListener('wooaeyoung:pause-tour-demos', stop); panel.scrollTop = 0 }
+    return () => { stop(); window.removeEventListener('wooaeyoung:pause-tour-demos', stop); panel.scrollTop = 0; expanded.forEach(item => { item.open = false }) }
   }, [active, index, paused])
 
   if (!active) return null
