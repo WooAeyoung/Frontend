@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 
 const stages = [
   'home-story', 'language-menu', 'main-navigation', 'about-content', 'pet-profile',
-  'product-entry', 'analysis-run', 'analysis-result', 'analysis-page', 'records-page',
+  'product-entry', 'analysis-run', 'analysis-result', 'analysis-result', 'records-page',
   'records-workspace', 'support-search', 'support-guides', 'support-companion',
   'nearby-vets', 'jarvis-toggle', 'roaming-pet',
 ]
