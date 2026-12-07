@@ -85,7 +85,7 @@ const STEPS: TourStep[] = [
   { page: 'home', targetId: 'main-navigation', selector: '.site-h nav', eyebrow: '전체 메뉴', title: '필요한 기능으로 바로 이동', description: '홈, 우애영 소개, 영양제 분석, 반려동물 기록, 고객센터를 언제든 바로 열 수 있어요.', coach: '강조된 메뉴를 직접 눌러도 둘러보기는 해당 기능으로 이어져요.' },
   { page: 'about', targetId: 'about-content', selector: '.about-page', eyebrow: 'About Us', title: '분석 기준과 서비스 원칙', description: '우애영이 어떤 기준으로 영양 정보를 정리하고, 보호자가 결과를 안전하게 활용하도록 돕는지 확인할 수 있어요.', coach: '위에서 아래로 이동하면서 서비스 원칙과 분석 기준을 볼게요.', scanPage: true },
   { page: 'analysis', targetId: 'pet-profile', selector: '.analysis-page .profile-panel', eyebrow: '영양 분석 · 프로필', title: '반려동물 정보를 먼저 등록해요', description: '강아지·고양이와 나이, 체중을 입력하고 프로필을 저장해요. 안내 캐릭터도 선택한 종에 맞출 수 있어요.', coach: '프로필의 종 선택과 저장 위치를 확인해 보세요.' },
-  { page: 'analysis', targetId: 'product-entry', selector: '.analysis-page .manual-panel', eyebrow: '영양 분석 · 제품 입력', title: '먹는 사료와 영양제를 더해요', description: '제품과 라벨의 영양값을 직접 입력하거나 사진에서 초안을 추출할 수 있어요. 추출된 값은 확인한 뒤 저장해요.', coach: '제품명, 하루 급여량, 라벨 값과 사진 초안 입력 위치를 살펴볼게요.' },
+  { page: 'analysis', targetId: 'product-entry', selector: '.analysis-page .manual-panel', eyebrow: '영양 분석 · 제품 입력', title: '먹는 사료와 영양제를 더해요', description: '제품과 라벨의 영양값을 직접 입력하거나 사진에서 초안을 추출할 수 있어요. 추출된 값은 확인한 뒤 저장해요.', coach: '제품명, 하루 급여량, 라벨 값과 사진 초안 입력 위치를 살펴볼게요.', scanPage: true },
   { page: 'analysis', targetId: 'analysis-run', selector: '.analysis-page .analysis-action button', eyebrow: '영양 분석 · 분석 시작', title: '준비가 되면 분석을 시작해요', description: '필수 정보가 갖춰지면 분석 버튼이 활성화돼요. 자동 진행을 켜면 실제 분석을 한 번 실행하고 완료 후 결과를 보여드려요.', coach: '필수 정보와 실행 버튼의 상태를 확인해 보세요.' },
   { page: 'analysis', targetId: 'analysis-result', selector: '.analysis-page .result-panel, .analysis-page .result-placeholder', eyebrow: '영양 분석 · 결과', title: '실제로 계산된 결과만 확인해요', description: '분석을 마쳤다면 판정 수, 먼저 볼 성분, 그래프와 한 줄 요약을 확인할 수 있어요. 아직 분석 전이라면 결과가 없다고 안내해요.', coach: '분석 상태에 맞는 결과 안내를 보여드릴게요.' },
   { page: 'analysis', targetId: 'analysis-result', selector: '.analysis-page .result-panel, .analysis-page .result-placeholder', eyebrow: '영양제 분석', title: '급여 내용을 모아 맞춤 분석', description: '반려동물 정보와 사료·영양제를 입력하면 영양소별 적정·부족·주의·과다 상태와 다음 행동을 한 화면에서 확인할 수 있어요.', coach: '분석 결과를 한 화면에서 살펴볼게요.' },
@@ -564,7 +564,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       const bottom = Math.max(top, Math.min(document.documentElement.scrollHeight - window.innerHeight, window.scrollY + bounds.bottom - window.innerHeight))
       const from = window.scrollY
       const destination = downward ? bottom : top
-      const pixelsPerSecond = 800
+      const pixelsPerSecond = step.targetId === 'product-entry' ? 100 : 800
       const duration = Math.max(800, Math.abs(destination - from) / pixelsPerSecond * 1000)
       const started = performance.now()
       let lastPaint = 0
@@ -576,7 +576,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
           lastPaint = now
         }
         if (progress < 1) frame = window.requestAnimationFrame(tick)
-        else timer = window.setTimeout(move, 2000)
+        else if (step.targetId !== 'product-entry') timer = window.setTimeout(move, 2000)
       }
       frame = window.requestAnimationFrame(tick)
       downward = !downward
