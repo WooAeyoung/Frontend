@@ -674,6 +674,30 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     return () => { window.dispatchEvent(new CustomEvent('wooaeyoung:tour-result-overview', { detail: false })) }
   }, [active, index, currentPage])
 
+  useEffect(() => {
+    if (!active || index !== 8 || paused) return
+    let frame = 0
+    let timer = 0
+    let stopped = false
+    const panel = document.querySelector<HTMLElement>('.analysis-page .result-panel')
+    if (!panel) return
+    panel.scrollTop = 0
+    const stop = () => { stopped = true; window.clearTimeout(timer); window.cancelAnimationFrame(frame) }
+    timer = window.setTimeout(() => {
+      const started = performance.now()
+      const distance = Math.max(0, panel.scrollHeight - panel.clientHeight)
+      const tick = (now: number) => {
+        if (stopped) return
+        const progress = Math.min(1, (now - started) / 11000)
+        panel.scrollTop = distance * progress
+        if (progress < 1) frame = window.requestAnimationFrame(tick)
+      }
+      frame = window.requestAnimationFrame(tick)
+    }, 1500)
+    window.addEventListener('wooaeyoung:pause-tour-demos', stop)
+    return () => { stop(); window.removeEventListener('wooaeyoung:pause-tour-demos', stop); panel.scrollTop = 0 }
+  }, [active, index, paused])
+
   if (!active) return null
   const last = index === STEPS.length - 1
   const mascot = character === 'dog' ? <img src="/pets/dog-transparent.png" alt="" /> : '🐱'
