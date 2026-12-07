@@ -8,6 +8,8 @@ import './feature-tour.css'
 const STORAGE_KEY = 'wooaeyoung.feature-tour.v2'
 const CHARACTER_KEY = 'wooaeyoung.feature-tour.character'
 const VOICE_ENABLED_KEY = 'wooaeyoung.feature-tour.voice'
+// Stage budgets total 210 seconds. Analysis may wait longer for its response.
+const AUTO_STAGE_SECONDS = [18, 10, 8, 16, 18, 20, 12, 25, 14, 14, 14, 10, 10, 6, 6, 5, 4]
 
 type TourStep = {
   page: Page
@@ -622,13 +624,14 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     if (step.targetId === 'analysis-run') {
       let cancelled = false
+      let stageTimeElapsed = false
       const check = () => {
         if (cancelled || currentPage !== 'analysis') return
         const page = document.querySelector<HTMLElement>('[data-tour-id="analysis-page"]')
         const button = page?.querySelector<HTMLButtonElement>('[data-tour-id="analysis-run"]')
         if (!page || !button) return
         const state = page.dataset.tourState
-        if (autoAnalysisStarted.current && state === 'complete') {
+        if (autoAnalysisStarted.current && state === 'complete' && stageTimeElapsed) {
           cancelled = true
           setIndex(current => Math.min(current + 1, STEPS.length - 1))
         } else if (autoAnalysisStarted.current && state === 'error') {
@@ -642,7 +645,11 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       const page = document.querySelector('[data-tour-id="analysis-page"]')
       if (page) observer.observe(page, { attributes: true, subtree: true, attributeFilter: ['data-tour-state', 'disabled'] })
       const timer = window.setTimeout(check, 800)
-      return () => { cancelled = true; observer.disconnect(); window.clearTimeout(timer) }
+      const stageTimer = window.setTimeout(() => {
+        stageTimeElapsed = true
+        check()
+      }, AUTO_STAGE_SECONDS[index] * 1000)
+      return () => { cancelled = true; observer.disconnect(); window.clearTimeout(timer); window.clearTimeout(stageTimer) }
     }
     const timer = window.setTimeout(() => {
       if (index === STEPS.length - 1) {
@@ -653,7 +660,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       else clearLanguageDemo()
       setPausedStep(null)
       setIndex(current => Math.min(current + 1, STEPS.length - 1))
-    }, 10000)
+    }, AUTO_STAGE_SECONDS[index] * 1000)
     return () => window.clearTimeout(timer)
   }, [active, autoAdvance, index, close, startLanguageDemo, clearLanguageDemo, currentPage, step.targetId])
 
