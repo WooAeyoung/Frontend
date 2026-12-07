@@ -121,6 +121,12 @@ export default function AnalysisPage({ onSaved, onAnalysis, initialProfileId, in
   const [items, setItems] = useState<FeedingItem[]>([])
   const [manualItems, setManualItems] = useState<ManualItem[]>([])
   const [tourSample, setTourSample] = useState(false)
+  const [tourOverview, setTourOverview] = useState(false)
+  useEffect(() => {
+    const update = (event: Event) => setTourOverview((event as CustomEvent<boolean>).detail)
+    window.addEventListener('wooaeyoung:tour-result-overview', update)
+    return () => window.removeEventListener('wooaeyoung:tour-result-overview', update)
+  }, [])
   useEffect(() => {
     if (!active) return
     const fill = (event: Event) => {
@@ -466,7 +472,7 @@ export default function AnalysisPage({ onSaved, onAnalysis, initialProfileId, in
             <button type="button" className={nutrientFilter === 'attention' ? 'active' : ''} aria-pressed={nutrientFilter === 'attention'} onClick={() => setNutrientFilter('attention')}>{t('확인 필요', 'Needs review', '要確認')} {attentionCount}</button>
             <button type="button" className={nutrientFilter === 'adequate' ? 'active' : ''} aria-pressed={nutrientFilter === 'adequate'} onClick={() => setNutrientFilter('adequate')}>{t('적정', 'Adequate', '適正')} {adequateCount}</button>
           </div>
-          <NutrientColumnChart nutrients={filteredNutrients} />
+          <NutrientColumnChart nutrients={tourOverview ? analysis.nutrients : filteredNutrients} />
           {filteredNutrients.length ? <div className="nutrient-bars">{filteredNutrients.map(n => <NutrientBar key={n.nutrientId} nutrient={n} language={language} />)}</div> : <p className="nutrient-filter-empty">{t('해당하는 성분이 없어요.', 'No matching nutrients.', '該当する成分はありません。')}</p>}
           <div className="tw"><table>
             <thead><tr><th>{t('영양소', 'Nutrient', '栄養素')}</th><th>{t('데이터', 'Data', 'データ')}</th><th>{t('사료', 'Food', 'フード')}</th><th>{t('영양제', 'Supplements', 'サプリ')}</th><th>{t('합계 / 확인된 양', 'Total / confirmed amount', '合計 / 確認済み量')}</th><th>{t('최소', 'Minimum', '下限')}</th><th>{t('상한', 'Upper limit', '上限')}</th><th>{t('상태', 'Status', '状態')}</th></tr></thead>

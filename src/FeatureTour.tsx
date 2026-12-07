@@ -669,6 +669,11 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     return () => window.clearTimeout(timer)
   }, [active, autoAdvance, index, close, startLanguageDemo, clearLanguageDemo, currentPage, step.targetId])
 
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('wooaeyoung:tour-result-overview', { detail: active && index === 8 }))
+    return () => { window.dispatchEvent(new CustomEvent('wooaeyoung:tour-result-overview', { detail: false })) }
+  }, [active, index, currentPage])
+
   if (!active) return null
   const last = index === STEPS.length - 1
   const mascot = character === 'dog' ? <img src="/pets/dog-transparent.png" alt="" /> : '🐱'
