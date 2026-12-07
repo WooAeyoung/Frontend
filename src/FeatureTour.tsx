@@ -553,7 +553,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       const bottom = Math.max(top, Math.min(document.documentElement.scrollHeight - window.innerHeight, window.scrollY + bounds.bottom - window.innerHeight))
       const from = window.scrollY
       const destination = downward ? bottom : top
-      const duration = Math.max(2500, Math.abs(destination - from) / 90 * 1000)
+      const duration = Math.max(1800, Math.abs(destination - from) / 220 * 1000)
       const started = performance.now()
       let lastPaint = 0
       const tick = (now: number) => {
@@ -583,6 +583,12 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
 
   useEffect(() => {
     if (!active || paused || currentPage !== step.page) return
+    if (step.targetId === 'nearby-vets') {
+      const timer = window.setTimeout(() => {
+        document.querySelector<HTMLButtonElement>('#nearby-vets .vet-head button:not(:disabled)')?.click()
+      }, 800)
+      return () => window.clearTimeout(timer)
+    }
     const events: Record<string, string> = {
       'records-page': 'wooaeyoung:demo-records',
       'records-workspace': 'wooaeyoung:demo-records',
