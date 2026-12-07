@@ -212,6 +212,35 @@ export default function Records({ selectProfile, embedded, language = 'ko' }: { 
     window.addEventListener('wooaeyoung:cancel-records-demo', cancel)
     return () => { cancel(); window.removeEventListener('wooaeyoung:pause-tour-demos', pauseDemo); window.removeEventListener('wooaeyoung:demo-records', demo); window.removeEventListener('wooaeyoung:cancel-records-demo', cancel) }
   }, [])
+  useEffect(() => {
+    let timer = 0
+    let closeTimer = 0
+    let openedByTour = false
+    const stop = () => {
+      window.clearTimeout(timer)
+      window.clearTimeout(closeTimer)
+      if (openedByTour) setOpenReport(null)
+      openedByTour = false
+    }
+    const show = () => {
+      stop()
+      setActiveTab('analysis')
+      timer = window.setTimeout(() => {
+        const report = selectedRecords.find(record => record.analysisSnapshot)
+        if (!report) return
+        openedByTour = true
+        setOpenReport(report)
+        closeTimer = window.setTimeout(() => { setOpenReport(null); openedByTour = false }, 9000)
+      }, 1500)
+    }
+    window.addEventListener('wooaeyoung:demo-record-report', show)
+    window.addEventListener('wooaeyoung:pause-tour-demos', stop)
+    return () => {
+      stop()
+      window.removeEventListener('wooaeyoung:demo-record-report', show)
+      window.removeEventListener('wooaeyoung:pause-tour-demos', stop)
+    }
+  }, [selectedId, list])
   return <section data-tour-id="records-page" className={`records-page ${embedded ? 'embedded' : ''}`}>
     {embedded && <div className="panel-title"><span>STEP 5</span><div><h3>{t('반려동물 기록', 'Pet records', 'ペットの記録')}</h3><p>{t('분석을 저장하면 이곳에서 이어서 확인할 수 있어요.', 'Save an analysis to review it here later.', '分析を保存すると、ここで後から確認できます。')}</p></div></div>}
     {!embedded && <><span className="records-kicker">PET HEALTH WORKSPACE</span><h2>{t('반려동물 기록', 'Pet records', 'ペットの記録')}</h2><p className="lead">{t('한 아이씩 선택해 오늘 관리와 영양 분석 기록을 확인하세요.', 'Select a pet to review daily care and nutrition records.', 'ペットを選んで、今日のケアや栄養分析の記録を確認しましょう。')}</p></>}

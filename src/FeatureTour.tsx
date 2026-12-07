@@ -603,7 +603,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     const events: Record<string, string> = {
       'records-page': 'wooaeyoung:demo-records',
-      'records-workspace': 'wooaeyoung:demo-records',
+      'records-workspace': 'wooaeyoung:demo-record-report',
       'support-search': 'wooaeyoung:demo-support-search',
       'jarvis-toggle': 'wooaeyoung:demo-jarvis',
       'roaming-pet': 'wooaeyoung:demo-pet',
