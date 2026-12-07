@@ -37,21 +37,12 @@ const narrationCache = new Map<string, SynthesizedAudio>()
 export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja', _voiceIndex = 7, _chorus = false) {
   const generation = narrationGeneration
   const key = language + ':' + text
-  let clip = narrationCache.get(key)
+  const clip = narrationCache.get(key)
   if (!clip) {
-    let timer = 0
-    const generated = synthesizeNarration(text, language, 7).then(result => {
+    void synthesizeNarration(text, language, 7).then(result => {
+      if (narrationCache.size >= 24) narrationCache.delete(narrationCache.keys().next().value!)
       narrationCache.set(key, result)
-      return result
-    })
-    try {
-      clip = await Promise.race([
-        generated,
-        new Promise<never>((_, reject) => {
-          timer = window.setTimeout(() => reject(new Error('Voice preparation timeout')), 5000)
-        }),
-      ])
-    } catch {
+    }).catch(() => undefined)
       if (generation !== narrationGeneration) throw new Error('Narration cancelled')
       if (!('speechSynthesis' in window)) throw new Error('Voice unavailable')
       const utterance = new SpeechSynthesisUtterance(text)
@@ -65,11 +56,6 @@ export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja',
       window.speechSynthesis.cancel()
       window.speechSynthesis.speak(utterance)
       return { finished, cancel: () => { window.speechSynthesis.cancel(); finish() } }
-    } finally {
-      window.clearTimeout(timer)
-    }
-    if (narrationCache.size >= 24) narrationCache.delete(narrationCache.keys().next().value!)
-    narrationCache.set(key, clip)
   }
   if (generation !== narrationGeneration) throw new Error('Narration cancelled')
   const context = new AudioContext({ sampleRate: clip.sampling_rate })
