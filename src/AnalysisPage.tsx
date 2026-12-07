@@ -10,6 +10,7 @@ import { formatNumber } from './format/number'
 import { hasUnjudgedNutrients, nutrientSourceLabel } from './analysisSafety'
 import { nutritionOneLine } from './nutritionInsight'
 import { createWorker } from 'tesseract.js'
+import tourSampleNutrients from './tourSampleNutrients.json'
 
 const STEPS: [string, string, string, string][] = [['step-1', '반려동물 정보', 'Pet profile', 'プロフィール'], ['step-2', '직접 입력', 'Add products', '製品を入力'], ['step-3', '분석 결과', 'Analysis results', '分析結果']]
 
@@ -130,6 +131,7 @@ export default function AnalysisPage({ onSaved, onAnalysis, initialProfileId, in
         setWeight('5')
         setAgeValue('36')
         setAgeUnit('MONTH')
+        setCompleteFeed(false)
         setProfileSaved(true)
         setTourSample(true)
       }
@@ -137,7 +139,7 @@ export default function AnalysisPage({ onSaved, onAnalysis, initialProfileId, in
         setManualItems([{
           name: language === 'en' ? 'Demo supplement (sample values)' : language === 'ja' ? 'デモサプリ（サンプル値）' : '시연용 영양제 (예시 수치)',
           type: 'SUPPLEMENT', servingAmount: 1, servingUnit: 'TABLET', dailyAmount: 1,
-          nutrients: [{ nutrientId: 'CALCIUM', amount: 100, unit: 'MG' }],
+          nutrients: tourSampleNutrients,
         }])
       }
     }

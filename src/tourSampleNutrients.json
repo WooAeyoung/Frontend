@@ -1,0 +1,92 @@
+[
+  {
+    "unit": "G",
+    "nutrientId": "TAURINE",
+    "amount": 0
+  },
+  {
+    "unit": "G",
+    "nutrientId": "EPA_DHA",
+    "amount": 0
+  },
+  {
+    "unit": "G",
+    "nutrientId": "CALCIUM",
+    "amount": 2.528674278192096
+  },
+  {
+    "unit": "G",
+    "nutrientId": "PHOSPHORUS",
+    "amount": 0.18390358386851605
+  },
+  {
+    "unit": "MG",
+    "nutrientId": "COPPER",
+    "amount": 0.7944634823119893
+  },
+  {
+    "unit": "MG",
+    "nutrientId": "IODINE",
+    "amount": 0.11034215032110962
+  },
+  {
+    "unit": "MG",
+    "nutrientId": "IRON",
+    "amount": 3.9723174115599464
+  },
+  {
+    "unit": "MG",
+    "nutrientId": "MANGANESE",
+    "amount": 0.551710751605548
+  },
+  {
+    "unit": "UG",
+    "nutrientId": "SELENIUM",
+    "amount": 19.86158705779973
+  },
+  {
+    "unit": "MG",
+    "nutrientId": "ZINC",
+    "amount": 7.944634823119893
+  },
+  {
+    "unit": "IU",
+    "nutrientId": "VITAMIN_A",
+    "amount": 551.7107516055481
+  },
+  {
+    "unit": "IU",
+    "nutrientId": "VITAMIN_D",
+    "amount": 55.171075160554814
+  },
+  {
+    "unit": "IU",
+    "nutrientId": "VITAMIN_E",
+    "amount": 3.9723174115599464
+  },
+  {
+    "unit": "MG",
+    "nutrientId": "VITAMIN_B1",
+    "amount": 0.2383390446935968
+  },
+  {
+    "unit": "MG",
+    "nutrientId": "VITAMIN_B6",
+    "amount": 0.15889269646239784
+  },
+  {
+    "unit": "UG",
+    "nutrientId": "VITAMIN_B12",
+    "amount": 3.089580208991069
+  },
+  {
+    "unit": "UG",
+    "nutrientId": "VITAMIN_B9",
+    "amount": 23.833904469359677
+  },
+  {
+    "unit": "UG",
+    "nutrientId": "VITAMIN_B7",
+    "amount": 0
+  }
+]
