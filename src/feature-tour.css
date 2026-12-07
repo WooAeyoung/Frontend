@@ -57,3 +57,4 @@ body.feature-tour-active .roaming-pet,body.feature-tour-active .web-pet-show{dis
 .feature-tour-card{pointer-events:none}.feature-tour-card button,.feature-tour-card input,.feature-tour-card select{pointer-events:auto}
 .feature-tour-spotlight{transition:none;box-shadow:0 0 0 4px #2aae7935}.feature-tour-guide,.feature-tour-guide.is-left{transition:none}.feature-tour-character{filter:none}.feature-tour-character.is-speaking{animation-duration:.65s}
 body.feature-tour-active:has(.feature-tour[data-tour-target="support-companion"]) .pet-companion{visibility:visible!important}.feature-tour[data-tour-target="support-companion"] .feature-tour-character{visibility:hidden}
+.feature-tour-actions{flex-wrap:wrap}.feature-tour-actions .tour-auto{min-width:80px}.feature-tour-actions .tour-auto[aria-pressed=true]{background:#d8f2e4;border-color:#238d67}

@@ -124,6 +124,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
   const navigateRef = useRef(onNavigate)
   navigateRef.current = onNavigate
   const [active, setActive] = useState(false)
+  const [autoAdvance, setAutoAdvance] = useState(false)
   const [index, setIndex] = useState(0)
   const [pausedStep, setPausedStep] = useState<number | null>(null)
   const paused = pausedStep === index
@@ -372,6 +373,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
     }
     localStorage.setItem(STORAGE_KEY, 'seen')
     setActive(false)
+    setAutoAdvance(false)
     setRect(null)
   }, [clearLanguageDemo])
 
@@ -386,6 +388,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       }
       clearLanguageDemo()
       if (!paused && !step.scanPage) window.scrollTo({ top: window.scrollY, left: window.scrollX, behavior: 'instant' })
+      setAutoAdvance(false)
       window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
       setPausedStep(index)
     }
@@ -605,6 +608,21 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       window.dispatchEvent(new Event('wooaeyoung:pause-tour-demos'))
     }
   }, [active, paused, index, currentPage, step.page, step.targetId])
+  useEffect(() => {
+    if (!active || !autoAdvance) return
+    const timer = window.setTimeout(() => {
+      if (index === STEPS.length - 1) {
+        close()
+        return
+      }
+      if (index === 0) startLanguageDemo()
+      else clearLanguageDemo()
+      setPausedStep(null)
+      setIndex(current => Math.min(current + 1, STEPS.length - 1))
+    }, 10000)
+    return () => window.clearTimeout(timer)
+  }, [active, autoAdvance, index, close, startLanguageDemo, clearLanguageDemo])
+
   if (!active) return null
   const last = index === STEPS.length - 1
   const mascot = character === 'dog' ? <img src="/pets/dog-transparent.png" alt="" /> : '🐱'
@@ -644,6 +662,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       </div>
       }
       <div className="feature-tour-actions">
+        <button type="button" className="tour-auto" aria-pressed={autoAdvance} onClick={() => { setPausedStep(null); setAutoAdvance(value => !value) }}>{language === 'en' ? (autoAdvance ? 'Pause auto' : 'Auto play') : language === 'ja' ? (autoAdvance ? '自動停止' : '自動進行') : autoAdvance ? '자동 정지' : '자동 진행'}</button>
         <div>
           <button type="button" onClick={() => { if (index === 2) startLanguageDemo(); setPausedStep(null); setIndex(current => Math.max(0, current - 1)) }} disabled={index === 0} aria-label={copy.previousAria}><ChevronLeft size={17} /> {copy.previous}</button>
           <button type="button" className="feature-tour-next" onClick={() => { if (last) close(); else { if (index === 0) startLanguageDemo(); else clearLanguageDemo(); setPausedStep(null); setIndex(current => Math.min(current + 1, STEPS.length - 1)) } }}>{last ? copy.finish : <>{copy.next} <ChevronRight size={17} /></>}</button>
