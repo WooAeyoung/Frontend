@@ -615,6 +615,11 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
 
   useEffect(() => {
     if (!active || !autoAdvance) return
+    if (step.targetId === 'pet-profile' || step.targetId === 'product-entry') {
+      window.dispatchEvent(new CustomEvent('wooaeyoung:tour-fill-analysis', {
+        detail: step.targetId === 'pet-profile' ? 'profile' : 'product',
+      }))
+    }
     if (step.targetId === 'analysis-run') {
       let cancelled = false
       const check = () => {

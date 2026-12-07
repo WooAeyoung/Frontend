@@ -119,6 +119,31 @@ export default function AnalysisPage({ onSaved, onAnalysis, initialProfileId, in
   const [productsLoading, setProductsLoading] = useState(true)
   const [items, setItems] = useState<FeedingItem[]>([])
   const [manualItems, setManualItems] = useState<ManualItem[]>([])
+  const [tourSample, setTourSample] = useState(false)
+  useEffect(() => {
+    if (!active) return
+    const fill = (event: Event) => {
+      const part = (event as CustomEvent<string>).detail
+      if (part === 'profile' && !name && !weight && !ageValue) {
+        setName(language === 'en' ? 'Demo Mongi' : language === 'ja' ? 'デモ・モンイ' : '시연용 몽이')
+        setSpecies('DOG')
+        setWeight('5')
+        setAgeValue('36')
+        setAgeUnit('MONTH')
+        setProfileSaved(true)
+        setTourSample(true)
+      }
+      if (part === 'product' && tourSample && !items.length && !manualItems.length) {
+        setManualItems([{
+          name: language === 'en' ? 'Demo supplement (sample values)' : language === 'ja' ? 'デモサプリ（サンプル値）' : '시연용 영양제 (예시 수치)',
+          type: 'SUPPLEMENT', servingAmount: 1, servingUnit: 'TABLET', dailyAmount: 1,
+          nutrients: [{ nutrientId: 'CALCIUM', amount: 100, unit: 'MG' }],
+        }])
+      }
+    }
+    window.addEventListener('wooaeyoung:tour-fill-analysis', fill)
+    return () => window.removeEventListener('wooaeyoung:tour-fill-analysis', fill)
+  }, [active, name, weight, ageValue, language, tourSample, items.length, manualItems.length])
   const [labelText, setLabelText] = useState('')
   const [labelNotice, setLabelNotice] = useState('')
   const [ocrLoading, setOcrLoading] = useState(false)
