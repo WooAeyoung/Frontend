@@ -553,8 +553,8 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       const bottom = Math.max(top, Math.min(document.documentElement.scrollHeight - window.innerHeight, window.scrollY + bounds.bottom - window.innerHeight))
       const from = window.scrollY
       const destination = downward ? bottom : top
-      const pixelsPerSecond = step.page === 'home' ? 500 : 220
-      const duration = Math.max(1800, Math.abs(destination - from) / pixelsPerSecond * 1000)
+      const pixelsPerSecond = 800
+      const duration = Math.max(800, Math.abs(destination - from) / pixelsPerSecond * 1000)
       const started = performance.now()
       let lastPaint = 0
       const tick = (now: number) => {
