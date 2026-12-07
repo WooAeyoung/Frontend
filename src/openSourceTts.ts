@@ -2,6 +2,7 @@ const VOICE_IDS = ['M1', 'M2', 'M3', 'M4', 'M5', 'F1', 'F2', 'F3', 'F4', 'F5'] a
 type SynthesizedAudio = { audio: Float32Array; sampling_rate: number }
 let worker: Worker | undefined
 let sequence = 0
+let narrationGeneration = 0
 const pending = new Map<number, { resolve: (audio: SynthesizedAudio) => void; reject: (error: Error) => void }>()
 export function getNarratorVoice(index: number) {
   return VOICE_IDS[((index % VOICE_IDS.length) + VOICE_IDS.length) % VOICE_IDS.length]
@@ -29,14 +30,12 @@ export function synthesizeNarration(text: string, language: 'ko' | 'en' | 'ja', 
   })
 }
 export function cancelPendingNarration() {
-  if (!pending.size) return
-  worker?.terminate()
-  worker = undefined
-  for (const entry of pending.values()) entry.reject(new Error('Narration cancelled'))
-  pending.clear()
+  narrationGeneration += 1
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel()
 }
 const narrationCache = new Map<string, SynthesizedAudio>()
 export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja', _voiceIndex = 7, _chorus = false) {
+  const generation = narrationGeneration
   const key = language + ':' + text
   let clip = narrationCache.get(key)
   if (!clip) {
@@ -53,6 +52,7 @@ export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja',
         }),
       ])
     } catch {
+      if (generation !== narrationGeneration) throw new Error('Narration cancelled')
       if (!('speechSynthesis' in window)) throw new Error('Voice unavailable')
       const utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' }[language]
@@ -71,6 +71,7 @@ export async function speakNarration(text: string, language: 'ko' | 'en' | 'ja',
     if (narrationCache.size >= 24) narrationCache.delete(narrationCache.keys().next().value!)
     narrationCache.set(key, clip)
   }
+  if (generation !== narrationGeneration) throw new Error('Narration cancelled')
   const context = new AudioContext({ sampleRate: clip.sampling_rate })
   const buffer = context.createBuffer(1, clip.audio.length, clip.sampling_rate)
   buffer.copyToChannel(new Float32Array(clip.audio), 0)
