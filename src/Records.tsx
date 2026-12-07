@@ -215,10 +215,14 @@ export default function Records({ selectProfile, embedded, language = 'ko' }: { 
   useEffect(() => {
     let timer = 0
     let closeTimer = 0
+    let scrollTimer = 0
+    let scrollFrame = 0
     let openedByTour = false
     const stop = () => {
       window.clearTimeout(timer)
       window.clearTimeout(closeTimer)
+      window.clearTimeout(scrollTimer)
+      window.cancelAnimationFrame(scrollFrame)
       if (openedByTour) setOpenReport(null)
       openedByTour = false
     }
@@ -230,6 +234,23 @@ export default function Records({ selectProfile, embedded, language = 'ko' }: { 
         if (!report) return
         openedByTour = true
         setOpenReport(report)
+        scrollTimer = window.setTimeout(() => {
+          const overlay = document.querySelector<HTMLElement>('.report-overlay')
+          if (!overlay) return
+          overlay.scrollTop = 0
+          const started = performance.now()
+          let lastPaint = 0
+          const tick = (now: number) => {
+            if (!openedByTour) return
+            const progress = Math.min(1, (now - started) / 6500)
+            if (now - lastPaint >= 33 || progress === 1) {
+              overlay.scrollTop = (overlay.scrollHeight - overlay.clientHeight) * progress
+              lastPaint = now
+            }
+            if (progress < 1) scrollFrame = window.requestAnimationFrame(tick)
+          }
+          scrollFrame = window.requestAnimationFrame(tick)
+        }, 800)
         closeTimer = window.setTimeout(() => { setOpenReport(null); openedByTour = false }, 9000)
       }, 1500)
     }

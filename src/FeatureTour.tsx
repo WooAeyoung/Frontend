@@ -622,6 +622,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
 
   useEffect(() => {
     if (!active || !autoAdvance) return
+    if (index === STEPS.length - 1 && voiceEnabled && (!arrived || voiceLoading || speaking)) return
     if (step.targetId === 'pet-profile' || step.targetId === 'product-entry') {
       window.dispatchEvent(new CustomEvent('wooaeyoung:tour-fill-analysis', {
         detail: step.targetId === 'pet-profile' ? 'profile' : 'product',
@@ -667,7 +668,7 @@ export default function FeatureTour({ onNavigate, onLanguageChange, requestKey, 
       setIndex(current => Math.min(current + 1, STEPS.length - 1))
     }, AUTO_STAGE_SECONDS[index] * 1000)
     return () => window.clearTimeout(timer)
-  }, [active, autoAdvance, index, close, startLanguageDemo, clearLanguageDemo, currentPage, step.targetId])
+  }, [active, autoAdvance, index, close, startLanguageDemo, clearLanguageDemo, currentPage, step.targetId, index === STEPS.length - 1 && voiceEnabled && (!arrived || voiceLoading || speaking)])
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('wooaeyoung:tour-result-overview', { detail: active && index === 8 }))
